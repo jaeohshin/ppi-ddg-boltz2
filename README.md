@@ -106,8 +106,10 @@ head by +0.073 on `hom99` and +0.052 on `holdoutprot`, and ties with it on the l
 split. `RESULTS.md` §3.1b refits every block subset from scratch on its own penalty curve
 and gives the paired intervals against the full reader: removing the 294,912 sequence
 dimensions costs 0.038 on the leaked split and nothing measurable on either controlled
-one. Leakage percentages are Bushuiev et al.'s iAlign measurements of these
-splits, not ours.
+one. Leakage percentages are iAlign measurements of these splits by Bushuiev et al.,
+*Revealing data leakage in protein interaction benchmarks*, ICLR 2024 workshop on
+Generative and Experimental Perspectives for Biomolecular Design, arXiv:2404.10457 —
+not ours.
 
 **Why `rdenet` is not enough.** It groups by PDB id, and at 99% chain identity the
 cohort's 50 antibody–antigen PDB ids collapse to 22 independent clusters, one of them

@@ -153,7 +153,17 @@ python reproduce.py --pickles <dir> --split holdoutprot --verify-digest
   49(W1):W417–W424 (2021). doi:10.1093/nar/gkab273
 - Jankauskaitė J, Jiménez-García B, Dapkūnas J, Fernández-Recio J, Moal IH. **SKEMPI 2.0**.
   *Bioinformatics* 35(3):462–469 (2019).
-- Bushuiev A, et al. **PPIRef / PPIformer** — 유사도 인지 분할 및 누출 측정.
+- Bushuiev A, Bushuiev R, Sedlar J, Pluskal T, Damborsky J, Mazurenko S, Sivic J.
+  **Revealing data leakage in protein interaction benchmarks.** *ICLR 2024 Workshop on
+  Generative and Experimental Perspectives for Biomolecular Design* (2024).
+  arXiv:[2404.10457](https://arxiv.org/abs/2404.10457) — 위 표의 누출 비율(56%, 0%)은
+  본 프로젝트가 아니라 이 논문의 iAlign 측정값이다.
+- Bushuiev A, Bushuiev R, Kouba P, Filkin A, Gabrielova M, Gabriel M, Sedlar J, Pluskal T,
+  Damborsky J, Mazurenko S, Sivic J. **Learning to design protein-protein interactions
+  with enhanced generalization.** *ICLR 2024*. arXiv:[2310.18515](https://arxiv.org/abs/2310.18515)
+  — PPIformer 및 유사도 인지 분할(`data/split/ppiformer.csv`)의 출처.
+  [PPIRef](https://github.com/anton-bushuiev/PPIRef) ·
+  [PPIformer](https://github.com/anton-bushuiev/PPIformer)
 - **PreFold-dG** — 본 연구가 읽어 들이는 Boltz-2 표현의 출처.
   [github.com/LGAI-Research/PreFold-dG](https://github.com/LGAI-Research/PreFold-dG)
 
