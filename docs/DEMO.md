@@ -177,6 +177,16 @@ A system Python carrying `numpy` 1.21.5 fails: SciPy requires >= 1.22.4, and the
 raises before anything runs. Pin the versions in whatever environment the notebook ships
 with.
 
-`pair_block.npz`, the 128-dimension cache, is **not** in the repository — it is listed in
-`.gitignore`. Only the scores computed from it are committed. Regenerating it needs the
-pickles: `python pair_block.py --pickles <dir>`.
+`pair_block.npz`, the 128-dimension cache, **is** in the repository — 2.6 MB, and the
+demo notebook refits the model from it live in Part 4. It was gitignored until the
+licensing question below was settled. Regenerating it needs the pickles:
+`python pair_block.py --pickles <dir>`.
+
+### On redistributing it
+
+The cache is derived from the PreFold-dG authors' Zenodo record 20236663, which states
+no licence; their code is BSD-3-Clause-LG, which covers software and does not mention
+data. Nothing in either source grants or refuses redistribution of a derived feature
+file, so this was a judgement, not a reading: the file ships. If the authors ask for it
+to come down, it comes down, and `docs/LOCAL_FEATURES.md` records what the alternative
+would cost — our own Boltz extraction scores 0.03 to 0.04 lower on this block.

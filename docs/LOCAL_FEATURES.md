@@ -91,17 +91,20 @@ that quotes these numbers. `pair_block_local.npz` is not the same model as
 
 ## Why this was run at all
 
-The authors' `pair_block.npz` cannot be redistributed with confidence: the PreFold-dG code
-is BSD-3-Clause-LG, but the Zenodo record the features come from (20236663) states no
-licence. A cache built from our own inference has no such encumbrance. It would have let
-the demo notebook ship a live refit. On the evidence above it cannot, not without
-quoting a different number -- so the notebook continues to fit from the authors' cache
-when it is present and to skip when it is not.
+Redistributing the authors' `pair_block.npz` is not clearly licensed: the PreFold-dG code
+is BSD-3-Clause-LG, which covers software, while the Zenodo record the features come from
+(20236663) states no licence at all. A cache built from our own inference would carry no
+such question, and shipping it would have settled the matter on the evidence rather than
+on a judgement.
+
+It cannot, because it is not the same model: 0.03 to 0.04 lower, two of three intervals
+clear of zero. So the authors' cache ships instead, as a judgement call recorded in
+`docs/DEMO.md`. This file is what that call would cost to reverse.
 
 ## Files
 
 | | |
 |---|---|
 | `docs/local_features_pair_block.json` | both penalty curves, the paired intervals, and the per-complex diagnostic |
-| `pair_block_local.npz` | the local 128-wide block, 5,326 rows, 1.1 MB -- untracked, like the authors' cache |
+| `pair_block_local.npz` | the local 128-wide block, 5,326 rows, 1.1 MB -- untracked; the authors' cache ships, this arm does not |
 | `reproduction/` | the full-reader producer swap this extends |

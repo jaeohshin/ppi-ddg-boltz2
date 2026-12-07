@@ -11,5 +11,6 @@ venv/
 *.pt
 reader_*.json
 *.log
-pair_block.npz
+# pair_block.npz IS tracked: 2.6 MB, the model's whole input, and the demo notebook
+# refits from it live. Rebuilding it needs the authors' 6.8 GB pickles.
 join_map_*.json
