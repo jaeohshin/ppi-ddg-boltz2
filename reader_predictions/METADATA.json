@@ -1,0 +1,20 @@
+{
+ "holdoutprot": {
+  "alpha": 562.341325190349,
+  "per_structure_pcc": 0.5758533173500132,
+  "n_scored": 116,
+  "n_variants": 5731
+ },
+ "hom99": {
+  "alpha": 100.0,
+  "per_structure_pcc": 0.5783722694422778,
+  "n_scored": 116,
+  "n_variants": 5731
+ },
+ "rdenet": {
+  "alpha": 56.23413251903491,
+  "per_structure_pcc": 0.5889880671729432,
+  "n_scored": 116,
+  "n_variants": 5731
+ }
+}

@@ -1,0 +1,4 @@
+# sha256 of the DECOMPRESSED csv, one per committed prediction file
+baed0780d1338d0802f36991506492092a76e355c8e64e0aa998727512a17125  reader_holdoutprot.csv
+06a41c8f2a9e6b944119bab0c6ef822256a9af05377e7b98c854b091c0ddd2bf  reader_hom99.csv
+823df009ed5ac22eec6ff80b7c61d73c2f982161d53abd7789c5a84344cc67ac  reader_rdenet.csv
