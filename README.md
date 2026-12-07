@@ -3,6 +3,12 @@
 A linear reader of frozen Boltz-2 representations for protein–protein ΔΔG, and a
 re-examination of the split it is measured on.
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jaeohshin/ppi-ddg-boltz2/blob/main/demo.ipynb)
+[![review package](https://img.shields.io/badge/평가단용-review%2F-blue)](review/)
+
+Run [`demo.ipynb`](demo.ipynb) in Colab with nothing installed: it clones this repository,
+recomputes every table below, and refits the model in front of you in four seconds.
+
 ## What this found
 
 Every comparison below uses identical inputs, the same cohort and the same folds, with the
@@ -52,7 +58,7 @@ This README is an overview. It is not the primary record of anything below.
 
 | | |
 |---|---|
-| [docs/FOR_REVIEWERS.ko.md](docs/FOR_REVIEWERS.ko.md) | how to check these claims yourself, in Korean: what to clone, what to run, and where to push back |
+| [review/](review/) | the review package, in Korean: run it in Colab with nothing installed, what each file is, and where to push back |
 | `RESULTS.md` | the full record: every experiment in the order it was run, with the measurement that settled it, and a section for the ones withdrawn |
 | `docs/FAMILY_SPLIT.md` | the mmCSM-PPI comparison with similarity controlled — what the margin was worth, and which 128 features did the work |
 | `docs/PAIR_BLOCK.md` | inside the 128: four dimensions are enough, and the strong ones are copies of each other |
