@@ -52,6 +52,7 @@ This README is an overview. It is not the primary record of anything below.
 
 | | |
 |---|---|
+| [docs/FOR_REVIEWERS.ko.md](docs/FOR_REVIEWERS.ko.md) | how to check these claims yourself, in Korean: what to clone, what to run, and where to push back |
 | `RESULTS.md` | the full record: every experiment in the order it was run, with the measurement that settled it, and a section for the ones withdrawn |
 | `docs/FAMILY_SPLIT.md` | the mmCSM-PPI comparison with similarity controlled — what the margin was worth, and which 128 features did the work |
 | `docs/PAIR_BLOCK.md` | inside the 128: four dimensions are enough, and the strong ones are copies of each other |
