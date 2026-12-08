@@ -108,6 +108,23 @@ release and a local Boltz run, both several gigabytes.
 
 Results are in [`results/`](results/), one directory per variant.
 
+### numpy 2
+
+These scripts read torch tensors out of the pickles. torch 2.2 is built against
+numpy 1.x, so under numpy 2 its `tensor.numpy()` raises `RuntimeError: Numpy is
+not available` and every script here used to stop at its first feature vector.
+They now convert through DLPack instead (`paths.to_numpy`), which is the
+supported interchange, needs no numpy C API and copies nothing — on a 384×384
+block it is about 300× faster than the call it replaces. numpy 1.x still works:
+the helper falls back.
+
+One cosmetic thing remains. The first time torch is imported under numpy 2 it
+prints a ten-line block beginning *"A module that was compiled using NumPy 1.x
+cannot be run in NumPy 2"*, ending in what looks like a traceback. It is a
+warning, numpy prints it from C rather than through `warnings`, and it cannot be
+filtered without redirecting stderr and hiding real errors with it. Ignore it;
+the run continues.
+
 ## What this does not license
 
 This is a producer-swap test: one producer for a whole fit. It does **not** show

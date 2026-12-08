@@ -13,4 +13,6 @@ reader_*.json
 *.log
 # pair_block.npz IS tracked: 2.6 MB, the model's whole input, and the demo notebook
 # refits from it live. Rebuilding it needs the authors' 6.8 GB pickles.
+# pair_block_local.npz IS tracked too, for the same reason: it is the other arm of the
+# measurement in docs/LOCAL_FEATURES.md, and nothing can recheck that without it.
 join_map_*.json

@@ -11,7 +11,7 @@ penalty grid, same inner grouped folds, same selection metric.
 """
 from paths import (EXP, AUTHOR, LOCAL, VARIANT, BASE, PREP, DELTA, SKEMPI,
                    BLIND_COHORT, WIDTHS, D, OFFSETS, N_PREPARED_ROWS,
-                   join_map, out_dir, missing)
+                   join_map, out_dir, missing, to_numpy)
 VAR = VARIANT
 import os, sys, json, time, csv
 os.environ.update(OPENBLAS_NUM_THREADS='8', OMP_NUM_THREADS='8', MKL_NUM_THREADS='8')
@@ -42,7 +42,7 @@ def fv(sample):
     parts = []
     for k, shape in [('wsi', (384, 384)), ('ws', (384, 384)), ('wz', (128,))]:
         v = sample[k]
-        if hasattr(v, 'detach'): v = v.detach().cpu().float().numpy()
+        v = to_numpy(v)
         v = np.asarray(v, dtype=np.float32)
         if tuple(v.shape) != shape or not np.isfinite(v).all():
             raise ValueError('invalid features ' + sample['subpath'] + ' ' + k)

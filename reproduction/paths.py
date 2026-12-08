@@ -13,6 +13,8 @@ Boltz extraction. Set the environment variables to point at your own copies.
 import os
 from pathlib import Path
 
+import numpy as np
+
 EXP = Path(os.environ.get('PREFOLD_EXPERIMENTS', '/data/work/pythia_ppi/experiments'))
 AUTHOR = Path(os.environ.get('PREFOLD_AUTHOR_PKLS', '/data/work/PreFold/processed_data'))
 LOCAL = Path(os.environ.get('PREFOLD_LOCAL_PKLS', '/data/work/local_refold_recycle3'))
@@ -42,3 +44,25 @@ def missing():
     return [str(p) for p in (PREP, DELTA, SKEMPI, BLIND_COHORT,
                              LOCAL / f'{VARIANT}_mut.pkl', LOCAL / f'{VARIANT}_wt.pkl')
             if not p.exists()]
+
+
+def to_numpy(v):
+    """A tensor as a float32 numpy array, without going through numpy's C API.
+
+    torch 2.2 is built against numpy 1.x. Under numpy 2.x its `tensor.numpy()`
+    raises "Numpy is not available", which is what used to stop every script in
+    this directory. DLPack is the supported interchange and copies nothing, so
+    this is also faster than the call it replaces. The fallbacks cover a numpy
+    older than 1.23 and, last, a tensor that refuses both.
+    """
+    if not hasattr(v, "detach"):
+        return np.asarray(v, dtype=np.float32)
+    v = v.detach().cpu().float().contiguous()
+    try:
+        return np.from_dlpack(v)
+    except Exception:
+        pass
+    try:
+        return v.numpy()
+    except RuntimeError:
+        return np.asarray(v.tolist(), dtype=np.float32)

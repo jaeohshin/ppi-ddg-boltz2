@@ -7,7 +7,7 @@ generalises.
 """
 from paths import (EXP, AUTHOR, LOCAL, VARIANT, BASE, PREP, DELTA, SKEMPI,
                    BLIND_COHORT, WIDTHS, D, OFFSETS, N_PREPARED_ROWS,
-                   join_map, out_dir, missing)
+                   join_map, out_dir, missing, to_numpy)
 VAR = VARIANT
 import os, json, csv, time
 os.environ.update(OPENBLAS_NUM_THREADS='8', OMP_NUM_THREADS='8', MKL_NUM_THREADS='8')
@@ -28,7 +28,7 @@ def fv(s):
     out = []
     for k, shp in [('wsi', (384, 384)), ('ws', (384, 384)), ('wz', (128,))]:
         v = s[k]
-        if hasattr(v, 'detach'): v = v.detach().cpu().float().numpy()
+        v = to_numpy(v)
         out.append(np.asarray(v, dtype=np.float32).reshape(-1))
     return np.concatenate(out)
 log("loading local pkls")

@@ -98,13 +98,19 @@ such question, and shipping it would have settled the matter on the evidence rat
 on a judgement.
 
 It cannot, because it is not the same model: 0.03 to 0.04 lower, two of three intervals
-clear of zero. So the authors' cache ships instead, as a judgement call recorded in
-`docs/DEMO.md`. This file is what that call would cost to reverse.
+clear of zero. So the authors' cache is what the notebook fits, as a judgement call
+recorded in `docs/DEMO.md`. This file is what that call would cost to reverse.
+
+The local cache is committed anyway, which is a separate decision from which arm the
+notebook uses. It carries no licensing question -- it is our own inference -- and without
+it the comparison above cannot be rerun by anyone who does not hold the 6.8 GB pickles.
+Shipping it is what lets the claim "0.03 to 0.04 lower" be checked rather than taken.
 
 ## Files
 
 | | |
 |---|---|
 | `docs/local_features_pair_block.json` | both penalty curves, the paired intervals, and the per-complex diagnostic |
-| `pair_block_local.npz` | the local 128-wide block, 5,326 rows, 1.1 MB -- untracked; the authors' cache ships, this arm does not |
+| `pair_block_local.npz` | the local 128-wide block, 5,326 rows, 1.1 MB -- tracked, so the measurement above can be rerun without the 6.8 GB pickles. It is a second arm, not a second copy of the model: nothing in the demo notebook reads it |
+| `pair_block_local.py` | builds it from the local extraction; needs `reproduction/`'s inputs |
 | `reproduction/` | the full-reader producer swap this extends |
