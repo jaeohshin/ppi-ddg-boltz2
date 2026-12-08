@@ -1,0 +1,108 @@
+{
+ "definition": "global BLOSUM62 alignment, identity = matches / min(len); value is the maximum over all chain pairs against any training complex",
+ "source": "identity_to_training.py",
+ "results": [
+  {
+   "pdb": "1ak4",
+   "max_identity": 0.3586206896551724,
+   "closest_training": "2g2u",
+   "new_family": true
+  },
+  {
+   "pdb": "1qab",
+   "max_identity": 0.3277777777777778,
+   "closest_training": "1c4z",
+   "new_family": true
+  },
+  {
+   "pdb": "1xxm",
+   "max_identity": 0.9885931558935361,
+   "closest_training": "1jtg",
+   "new_family": true
+  },
+  {
+   "pdb": "1ycs",
+   "max_identity": 0.32142857142857145,
+   "closest_training": "4rs1",
+   "new_family": true
+  },
+  {
+   "pdb": "1yqv",
+   "max_identity": 1.0,
+   "closest_training": "1dqj",
+   "new_family": false
+  },
+  {
+   "pdb": "2p5e",
+   "max_identity": 1.0,
+   "closest_training": "1ao7",
+   "new_family": false
+  },
+  {
+   "pdb": "2pye",
+   "max_identity": 1.0,
+   "closest_training": "1ao7",
+   "new_family": false
+  },
+  {
+   "pdb": "2qj9",
+   "max_identity": 1.0,
+   "closest_training": "1rew",
+   "new_family": false
+  },
+  {
+   "pdb": "2qja",
+   "max_identity": 1.0,
+   "closest_training": "1rew",
+   "new_family": false
+  },
+  {
+   "pdb": "2qjb",
+   "max_identity": 1.0,
+   "closest_training": "1rew",
+   "new_family": false
+  },
+  {
+   "pdb": "3bdy",
+   "max_identity": 1.0,
+   "closest_training": "1cz8",
+   "new_family": false
+  },
+  {
+   "pdb": "3be1",
+   "max_identity": 1.0,
+   "closest_training": "1n8z",
+   "new_family": false
+  },
+  {
+   "pdb": "3hg1",
+   "max_identity": 1.0,
+   "closest_training": "1bd2",
+   "new_family": false
+  },
+  {
+   "pdb": "3m63",
+   "max_identity": 0.35526315789473684,
+   "closest_training": "2oob",
+   "new_family": true
+  },
+  {
+   "pdb": "3u82",
+   "max_identity": 0.3157894736842105,
+   "closest_training": "1dan",
+   "new_family": true
+  },
+  {
+   "pdb": "4mnq",
+   "max_identity": 1.0,
+   "closest_training": "1bd2",
+   "new_family": false
+  },
+  {
+   "pdb": "4myw",
+   "max_identity": 0.3157894736842105,
+   "closest_training": "1dan",
+   "new_family": true
+  }
+ ]
+}
