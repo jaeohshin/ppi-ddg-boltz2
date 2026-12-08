@@ -34,6 +34,7 @@ GPU·설치·계정·다운로드가 모두 불필요하다. 링크를 열고 �
 |---|---|---|
 | 시현 노트북 | [`demo.ipynb`](../demo.ipynb) | 5개 파트. 출력 포함 커밋 |
 | 모델 입력 | [`pair_block.npz`](../pair_block.npz) | 변이당 128개 숫자, 5,817개 변이, 2.6 MB |
+| 자체 추론 대조군 | [`pair_block_local.npz`](../pair_block_local.npz) | 같은 128차원을 **자체 Boltz 추론**으로 만든 것. 5,326개 변이, 1.1 MB. 별도 arm이며 노트북은 읽지 않는다 |
 | 기존 모델 비교군 | [`mmcsm-ppi/data/release/`](../mmcsm-ppi/data/release) | mmCSM-PPI 저자 배포본 원본. 자사 모델·FoldX·Discovery Studio 예측값 포함 |
 | 논문 신경망 예측값 | [`head_predictions/`](../head_predictions) | out-of-fold, 3 split × 3 seed, SHA-256 포함 |
 | 본 모델 예측값 | [`reader_predictions/`](../reader_predictions) | out-of-fold, 3 split, SHA-256 포함 |
@@ -176,5 +177,12 @@ python reproduce.py --pickles <dir> --split holdoutprot --verify-digest
 BSD-3-Clause-LG 라이선스는 소프트웨어를 대상으로 하고 데이터를 언급하지 않는다. 어느 쪽도
 파생 특성 파일의 재배포를 허용하거나 금지하지 않으므로, 이를 포함한 것은 판단에 따른 결정이며
 그 경위는 [`docs/DEMO.md`](../docs/DEMO.md)에 기록했다.
+
+같은 128차원을 **자체 Boltz 추론**으로 만든 `pair_block_local.npz`도 함께 포함했다. 이쪽은
+라이선스 문제가 없다. 다만 성능이 0.03~0.04 낮아 시현에는 쓰지 않는다 — 노트북은
+`pair_block.npz`만 읽는다. 두 파일은 같은 모델의 사본이 아니라 **서로 다른 arm**이며, 둘을
+비교한 측정과 그 차이의 원인(복합체의 약 5분의 1에 국한된 파이프라인 결함)은
+[`docs/LOCAL_FEATURES.md`](../docs/LOCAL_FEATURES.md)에 있다. 저자 배포본을 쓸 수 없게 되면
+무엇을 치러야 하는지가 그 파일에 적혀 있다.
 
 mmCSM-PPI 벤치마크 데이터는 원 저자(Rodrigues 외)가 정한 조건을 따른다.
