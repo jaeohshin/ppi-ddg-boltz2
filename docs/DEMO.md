@@ -190,3 +190,11 @@ data. Nothing in either source grants or refuses redistribution of a derived fea
 file, so this was a judgement, not a reading: the file ships. If the authors ask for it
 to come down, it comes down, and `docs/LOCAL_FEATURES.md` records what the alternative
 would cost — our own Boltz extraction scores 0.03 to 0.04 lower on this block.
+
+The same judgement was made, on the same grounds, for two of mmCSM-PPI's three release
+files. `mmcsm-ppi/data/release/blindtest.csv` (40 KB) and `blindtest_zemu.csv` (11 KB) are
+committed, because Part 1 of the notebook cannot build the head-to-head table in Colab
+without them and the authors' site is not a dependency a reviewer should have to clear.
+They are labels and published predictions, not a redistribution of the method.
+`train_set` is not committed — nothing in the demo reads it — and `fetch_data.py` still
+pulls all three for anyone reproducing from scratch.

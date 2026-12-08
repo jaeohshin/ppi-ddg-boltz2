@@ -143,8 +143,9 @@ cohort, which is what makes this like for like; the ridge row is therefore 0.868
 
 Network minus ridge: ΔSpearman −0.045 [−0.115, +0.006]. This is the third cohort in which
 a closed-form reader of these representations is not beaten by a trained head on the same
-input — after SKEMPI single-point mutations under both the published and the
-homology-controlled splits.
+input — after the SKEMPI cohort under both the published and the homology-controlled
+splits. That cohort is not single-point either: of its 5,817 rows, 4,121 (70.8%) are a
+single substitution and the rest carry up to 27.
 
 ### What this result does not claim
 
@@ -312,8 +313,12 @@ Both cost an afternoon here; `tests/test_data.py` pins them.
 
 ## Data
 
-Not vendored. The site states no redistribution terms, so `fetch_data.py` pulls the three
-files and the repository ships only code and derived facts. What is derived and kept:
+Two of the three are vendored. `data/release/blindtest.csv` and
+`data/release/blindtest_zemu.csv` are committed, because the demo notebook has to reproduce
+the head-to-head table in Colab without reaching the authors' site. `train_set` is not
+committed: `fetch_data.py` pulls it, and anything already present it leaves alone. The site
+states no redistribution terms, so this is a judgement, not a permission — see
+[`../docs/DEMO.md`](../docs/DEMO.md). Also kept, and derived here rather than copied:
 `data/blind_complexes.txt`.
 
 ## Still to do

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Download the three mmCSM-PPI release files.
 
-They are not vendored here: the site states no redistribution terms, so this
-repository ships code and derived facts only.
+Two of them are already here: data/release/blindtest.csv and blindtest_zemu.csv
+are committed so the demo notebook can build its head-to-head table offline.
+train_set is not, and this script fetches whatever is missing — a file already
+present is left alone. See ../docs/DEMO.md on why only those two ship.
 
     python fetch_data.py --out data/release
 """
