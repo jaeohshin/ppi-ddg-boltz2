@@ -339,6 +339,101 @@ print(f"{len(joined)} blind-set mutations over {joined.pdb.nunique()} complexes;
       f"{READER['reader_holdoutprot'].pdb.nunique()} complexes.\n{'='*78}")
 ''')
 
+# ---------------------------------------------------------------- THE METHOD -----------
+md(r"""
+## How it works
+
+Three steps, and nothing in any of them is trained. This is the diagram from the talk,
+drawn here by the notebook itself.
+""")
+
+code(r'''
+from matplotlib.patches import FancyBboxPatch, Ellipse, FancyArrowPatch
+
+_W, _H = 13.0, 4.2
+_ASP = _W / _H
+fig, ax = plt.subplots(figsize=(_W, _H))
+ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+
+def _box(x, _y, w, h, fc, ec, lw=1.5):
+    ax.add_patch(FancyBboxPatch((x, _y), w, h, boxstyle="round,pad=0.004,rounding_size=0.018",
+                                fc=fc, ec=ec, lw=lw, zorder=2))
+
+def _arrow(x0, x1, _y=0.46):
+    ax.add_patch(FancyArrowPatch((x0, _y), (x1, _y), arrowstyle="-|>", mutation_scale=15,
+                                 color="#b4b4b4", lw=1.5, zorder=1))
+
+def _glyph(cx, cy, star=False):
+    _r = 0.072; _rx = _r / _ASP
+    ax.add_patch(Ellipse((cx - _rx*0.6, cy), 2*_rx, 2*_r, fc="#d6e4f7", ec=OURS, lw=1.3, zorder=3))
+    ax.add_patch(Ellipse((cx + _rx*0.6, cy), 2*_rx, 2*_r, fc="#f0f2f4", ec=MUTED, lw=1.3, zorder=4))
+    if star:
+        ax.plot([cx + _rx*0.1], [cy], marker="*", ms=12, color=OTHER, mec="white",
+                mew=0.8, zorder=5)
+
+# --- input: the pair, folded once by a model we never touch -----------------
+_glyph(0.048, 0.68); _glyph(0.048, 0.30, star=True)
+ax.text(0.048, 0.82, "wild type", ha="center", fontsize=10.5, color=INK)
+ax.text(0.048, 0.15, "mutant", ha="center", fontsize=10.5, color=INK)
+ax.text(0.048, 0.085, "one amino acid changed", ha="center", fontsize=9, color=OTHER)
+ax.text(0.048, 0.005, "Boltz-2 folded both, once.\nWe never train it, never rerun it.",
+        ha="center", va="top", fontsize=9.5, color=SUBTLE, linespacing=1.4)
+_arrow(0.100, 0.150, 0.68); _arrow(0.100, 0.150, 0.30)
+
+# --- Step 1 -----------------------------------------------------------------
+_BY, _BH = 0.215, 0.555
+_box(0.160, _BY, 0.235, _BH, "#ffffff", MUTED)
+ax.text(0.2775, 0.815, "Step 1", ha="center", fontsize=11.5, fontweight="bold", color=OURS)
+ax.text(0.2775, 0.700, "mutant \u2212 wild type, at the interface",
+        ha="center", va="center", fontsize=9.5, color=INK)
+for _lab, _n, _y in [("wsi  input single", "147,456", 0.525),
+                  ("ws   trunk single", "147,456", 0.410)]:
+    ax.add_patch(FancyBboxPatch((0.175, _y), 0.205, 0.070,
+                                boxstyle="round,pad=0.002,rounding_size=0.01",
+                                fc="#f0f2f4", ec=MUTED, lw=1.0, zorder=3))
+    ax.text(0.185, _y+0.035, _lab, va="center", fontsize=9, color=SUBTLE)
+    ax.text(0.372, _y+0.035, _n, va="center", ha="right", fontsize=9.5, color=SUBTLE)
+ax.add_patch(FancyBboxPatch((0.175, 0.295), 0.012, 0.070,
+                            boxstyle="round,pad=0.002,rounding_size=0.006",
+                            fc=OURS, ec=OURS, lw=1.2, zorder=3))
+ax.text(0.196, 0.330, "wz   pair repr.", va="center", fontsize=9, color=OURS)
+ax.text(0.372, 0.330, "128", va="center", ha="right", fontsize=9.5,
+        fontweight="bold", color=OURS)
+ax.text(0.2775, 0.250, "the 128 is drawn wider than true scale",
+        ha="center", fontsize=8.5, color=SUBTLE)
+_arrow(0.400, 0.443, 0.49)
+
+# --- Step 2 -----------------------------------------------------------------
+_box(0.448, _BY, 0.218, _BH, "#ffffff", MUTED)
+ax.text(0.557, 0.815, "Step 2", ha="center", fontsize=11.5, fontweight="bold", color=OURS)
+ax.text(0.557, 0.700, "equal-weight block kernel", ha="center", va="center",
+        fontsize=10, color=INK)
+ax.text(0.557, 0.550, "each block standardised,\nthen its Gram matrix\ndivided by its width",
+        ha="center", va="center", fontsize=9.5, color=SUBTLE, linespacing=1.6)
+ax.text(0.557, 0.335, "without it the 294,912\nsequence numbers bury the\n128, and the score falls to 0.53",
+        ha="center", va="center", fontsize=9, color=OTHER, linespacing=1.6)
+_arrow(0.671, 0.714, 0.49)
+
+# --- Step 3 -----------------------------------------------------------------
+_box(0.719, _BY, 0.185, _BH, "#ffffff", OURS, lw=2.0)
+ax.text(0.8115, 0.815, "Step 3", ha="center", fontsize=11.5, fontweight="bold", color=OURS)
+ax.text(0.8115, 0.655, "one closed-form\nsolve", ha="center", va="center",
+        fontsize=12, fontweight="bold", color=OURS, linespacing=1.4)
+ax.text(0.8115, 0.400, "one eigendecomposition\nserves every penalty.\nNo gradient descent,\nno seed, no GPU.",
+        ha="center", va="center", fontsize=9, color=SUBTLE, linespacing=1.6)
+_arrow(0.909, 0.945, 0.49)
+
+# --- output -----------------------------------------------------------------
+ax.text(0.972, 0.545, "\u0394\u0394G", ha="center", va="center", fontsize=18,
+        fontweight="bold", color=INK)
+ax.text(0.972, 0.455, "how much the\nmutation changes\nbinding", ha="center", va="top",
+        fontsize=9, color=SUBTLE, linespacing=1.4)
+
+fig.suptitle("The method: the signal is already inside Boltz-2 \u2014 getting it out is the work",
+             x=0.008, ha="left", fontsize=14, color=INK, y=1.015)
+plt.show()
+''')
+
 # ---------------------------------------------------------------- PART 1 ---------------
 md(r"""
 ## Part 1 — Head-to-head against mmCSM-PPI
@@ -932,6 +1027,7 @@ believed; `mmcsm-ppi/README.md` the benchmark harness.
 # because that is the code a reviewer is meant to read.
 TITLES = [
     ('Block 0 — preparation: fetch every input, verify it, compute every number', 'form'),
+    ('How it works — the three steps', 'form'),
     ('Part 1 — the blind-test table', 'form'),
     ('Part 1 — figures', 'form'),
     ('Part 2 — the margin, graded by how strict the test is', 'form'),
