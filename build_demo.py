@@ -424,10 +424,9 @@ plt.show()
 md(r"""
 ## Part 2 — What the win is, and what it is not
 
-Read this before quoting Part 1. The blind set is separated from training **by mutation
-count** — two or three point mutations train, four or more test — so at the level of the
-*complex* the two sides are not independent. Family membership is computed in Block 0, not
-copied from the write-up.
+Read this before quoting Part 1. The benchmark separates training from test **by mutation
+count**, not by complex — so most of its test cases involve a protein the tool already
+knows.
 """)
 
 code(r'''
@@ -442,15 +441,9 @@ print(f"\n{n_tr} of {len(joined)} test rows ({100*n_tr/len(joined):.0f}%) sit on
 ''')
 
 md(r"""
-The established tool was built under exactly these conditions, so on its own protocol the
-comparison is fair — but **none of the rows above the last tests a protein neither method
-has seen.**
-
-**The last row is left without a verdict.** It is 19 mutations on 7 complexes, far too few
-to settle anything, and **neither method predicts anything there**: both land near zero,
-against 0.67–0.88 on every row above. The difference between two numbers that close to
-zero says nothing about which method is better. So the question is asked properly below
-instead.
+**The stricter the test, the smaller the margin.** The bottom row is left without a
+verdict: 19 mutations on 7 complexes, and neither method predicts anything there. The
+question is asked properly below instead.
 
 <details>
 <summary>Why our number is negative there, and what was checked</summary>
@@ -578,12 +571,9 @@ plt.show()
 md(r"""
 ### Tested directly: refit with the family held out
 
-We retrained our model 34 times. Each time, one protein family was removed from its
-training data entirely, and it had to predict that family cold.
-
-**One thing makes the comparison unfair, against us.** The established tool's published
-predictions come from a model that had seen every one of those families in training. Ours
-had not. The handicap is exactly the thing being tested.
+We retrained 34 times, each time removing one protein family from training entirely.
+**The comparison is unfair against us:** the established tool's published predictions come
+from a model that had seen every one of those families.
 """)
 
 code(r'''
@@ -604,13 +594,10 @@ for metric in ("pearson", "spearman"):
 ''')
 
 md(r"""
-**Undetermined, not a loss** — and undetermined against us by design. We fall from 0.87 to
-0.56 once the family is taken away, which is the honest measure of how much of Part 1 was
-earned on proteins the model had already met. Even so, on rank order the handicapped model
-is level with a tool that saw the family.
-
-Neither method has been *shown* to work on a new protein family, because the data to test
-that barely exists here: only 7 of the 68 benchmark complexes are families never seen.
+**Undetermined, not a loss.** We fall from 0.87 to 0.56 when the family is taken away —
+the honest measure of how much of Part 1 was earned on proteins already seen — while the
+tool we are measured against kept them. Neither method has been *shown* to work on a new
+family.
 """)
 
 # ---------------------------------------------------------------- PART 3 ---------------
