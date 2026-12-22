@@ -18,8 +18,8 @@ Identical inputs, the same cohort and the same folds, with the head refitted fro
 under each split it is scored on.
 
 **1. A ridge matches the head, and beats it once homology is controlled.** Level on
-`rdenet`, the split this field uses (+0.015 [−0.023, +0.055]); ahead by +0.068
-[+0.030, +0.109] on `hom99` and +0.055 [+0.021, +0.088] on `holdoutprot`. It also equals
+`rdenet`, the split this field uses (+0.014 [−0.024, +0.054]); ahead by +0.068
+[+0.029, +0.109] on `hom99` and +0.055 [+0.021, +0.088] on `holdoutprot`. It also equals
 the head on the published HER2 external test, having never seen HER2 at any point, while
 the published protocol chooses its stopping epoch on it.
 
@@ -52,10 +52,10 @@ complexes.
 
 | split | external leakage | reader | head | reader − head | **pair block alone** |
 |---|---|---|---|---|---|
-| `rdenet` (what the field uses, grouped by PDB id) | 56% | 0.604 – 0.626 | 0.589 | +0.015 [−0.023, +0.055] | 0.589 |
-| `hom99` (ours, 99% chain identity, 127 groups) | not measured | 0.573 | 0.505 | **+0.068 [+0.030, +0.109]** | **0.578** |
-| `holdoutprot` (SKEMPI curators' own groups, 159 groups) | 0% | 0.579 | 0.524 | **+0.055 [+0.021, +0.088]** | **0.576** |
-| `ppiformer` (PPIRef's similarity-aware split) | — | — | — | — | 0.573 |
+| `rdenet` (what the field uses, grouped by PDB id) | 56% | 0.603 – 0.626 | 0.589 | +0.014 [−0.024, +0.054] | 0.589 |
+| `hom99` (ours, 99% chain identity, 127 groups) | not measured | 0.573 | 0.505 | **+0.068 [+0.029, +0.109]** | **0.578** |
+| `holdoutprot` (SKEMPI curators' own groups, 159 groups) | 0%† | 0.579 | 0.524 | **+0.055 [+0.021, +0.088]** | **0.576** |
+| `ppiformer` (the folds released with PPIformer — same `Hold_out_proteins` feature, four folds) | 0% | — | — | — | 0.573 |
 
 Every row recomputes from this repository and the released pickles —
 `python compare.py --pickles <dir> --split holdoutprot` — which also reports the difference
@@ -70,8 +70,14 @@ same antibody sits on both sides of the split while the model is being fitted. T
 controlled splits were built on unrelated principles — ours by clustering chain sequences,
 the other from the SKEMPI curators' own `Hold_out_proteins` column — and agree on the gap
 to within 0.013, with `holdoutprot` the *looser* grouping of the two, so the gap is not an
-artefact of over-strict grouping. The leakage percentages are iAlign measurements of these
-splits by Bushuiev et al., arXiv:2404.10457 — not ours.
+artefact of over-strict grouping.
+
+The leakage percentages are not ours: they are the iDist measurements of Bushuiev et al.,
+arXiv:2404.10457 — an alignment-free approximation of iAlign over interface structures. The
+56% is their figure for the PDB-code split `rdenet` follows. † The 0% is their figure for
+the **released PPIformer folds**; `holdoutprot` is not that fold assignment (the two agree
+on 59% of rows) but groups by the same `Hold_out_proteins` feature, so it inherits the
+property by construction rather than by measurement.
 
 The `rdenet` reader entry is a range because two runs of the same procedure on the same
 inputs selected different penalties. A single reader score carries about ±0.02 of

@@ -1114,6 +1114,48 @@
    "where": "Results"
   },
   {
+   "quantity": "README row rdenet: reader cell matches the curve",
+   "recomputed": 1.0,
+   "printed": 1.0,
+   "ok": true,
+   "where": "README.md"
+  },
+  {
+   "quantity": "README row rdenet: head cell matches the ensemble",
+   "recomputed": 0.589,
+   "printed": 0.589,
+   "ok": true,
+   "where": "README.md"
+  },
+  {
+   "quantity": "README row hom99: reader cell matches the curve",
+   "recomputed": 1.0,
+   "printed": 1.0,
+   "ok": true,
+   "where": "README.md"
+  },
+  {
+   "quantity": "README row hom99: head cell matches the ensemble",
+   "recomputed": 0.505,
+   "printed": 0.505,
+   "ok": true,
+   "where": "README.md"
+  },
+  {
+   "quantity": "README row holdoutprot: reader cell matches the curve",
+   "recomputed": 1.0,
+   "printed": 1.0,
+   "ok": true,
+   "where": "README.md"
+  },
+  {
+   "quantity": "README row holdoutprot: head cell matches the ensemble",
+   "recomputed": 0.524,
+   "printed": 0.524,
+   "ok": true,
+   "where": "README.md"
+  },
+  {
    "quantity": "SI S6 released rows",
    "recomputed": 595.0,
    "printed": 595.0,
@@ -1573,6 +1615,23 @@
      "a": 0.5748692452210531,
      "b": 0.5788263713931228
     }
+   }
+  },
+  "readme": {
+   "rdenet": {
+    "reader cell": "0.603 \u2013 0.626",
+    "expected": "0.603 \u2013 0.626",
+    "head cell": "0.589"
+   },
+   "hom99": {
+    "reader cell": "0.573",
+    "expected": "0.573",
+    "head cell": "0.505"
+   },
+   "holdoutprot": {
+    "reader cell": "0.579",
+    "expected": "0.579",
+    "head cell": "0.524"
    }
   },
   "third_baseline": {

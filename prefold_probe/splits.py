@@ -4,15 +4,19 @@ Four splits ship with this package, all as `PDB,fold` over three folds.
 
   rdenet        what the field uses: grouped by PDB id (RDE-PPI / PreFold-dG).
                 Bushuiev et al. measured 56% of its test interfaces as leaked.
-  ppiformer     PPIRef's similarity-aware split.
+  ppiformer     the fold assignment released with PPIformer: the same
+                `Hold_out_proteins` feature with the ddG distribution stratified,
+                and four folds rather than three.
   hom99         ours: GroupKFold over 99%-identity chain clusters. 611 distinct
                 wild-type chain sequences over 333 PDB ids are clustered by
                 single linkage, two PDB ids are linked when they share a chain
                 cluster, and the resulting 127 homology groups replace the PDB
                 id as the grouping variable.
   holdoutprot   ours: GroupKFold over SKEMPI 2.0's own `Hold_out_proteins`
-                column, 159 groups. The curators' grouping, which PPIformer also
-                split on, and the one measured at 0% leakage.
+                column, 159 groups. The curators' grouping, and the feature
+                PPIformer built its folds on -- so Bushuiev et al.'s 0% leakage,
+                measured on those released folds and not on ours, carries over
+                by construction. This is not the same partition as `ppiformer`.
 
 `hom99` and `holdoutprot` were built on unrelated principles and agree to within
 0.013 on the reader-minus-head difference, which is why neither is quoted alone.

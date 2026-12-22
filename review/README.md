@@ -55,7 +55,7 @@ GPU·설치·계정·다운로드가 모두 불필요하다. 링크를 열고 �
 |---|---|---|
 | `rdenet` | PDB id — 해당 분야 통용 | 테스트 복합체의 **56%**가 학습 측에 근연 복합체 보유 |
 | `hom99` | 사슬 서열 99% 동일성, 127개 그룹 | 미측정 |
-| `holdoutprot` | SKEMPI 큐레이터의 `Hold_out_proteins` 열, 159개 그룹 | **0%** |
+| `holdoutprot` | SKEMPI 큐레이터의 `Hold_out_proteins` 열, 159개 그룹 | **0%** (같은 feature로 묶은 PPIformer fold에서 측정) |
 
 **mmCSM-PPI 블라인드 세트** — 595개 변이, 68개 복합체. 본 모델이 예측 가능한 586개(66개
 복합체)에서 전 방법을 동일 행으로 채점한다.
@@ -162,7 +162,9 @@ python reproduce.py --pickles <dir> --split holdoutprot --verify-digest
   **Revealing data leakage in protein interaction benchmarks.** *ICLR 2024 Workshop on
   Generative and Experimental Perspectives for Biomolecular Design* (2024).
   arXiv:[2404.10457](https://arxiv.org/abs/2404.10457) — 위 표의 누출 비율(56%, 0%)은
-  본 프로젝트가 아니라 이 논문의 iAlign 측정값이다.
+  본 프로젝트가 아니라 이 논문의 **iDist** 측정값(iAlign의 alignment-free 근사)이다.
+  단 **0%는 PPIformer가 릴리스한 fold**에 대한 측정이고, 우리 `holdoutprot`은 같은
+  `Hold_out_proteins` feature로 묶었을 뿐 동일한 분할은 아니다(일치율 59%).
 - Bushuiev A, Bushuiev R, Kouba P, Filkin A, Gabrielova M, Gabriel M, Sedlar J, Pluskal T,
   Damborsky J, Mazurenko S, Sivic J. **Learning to design protein-protein interactions
   with enhanced generalization.** *ICLR 2024*. arXiv:[2310.18515](https://arxiv.org/abs/2310.18515)

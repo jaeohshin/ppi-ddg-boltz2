@@ -284,6 +284,36 @@ for split, d_p, ci_p in [("rdenet", -0.038, (-0.073, -0.004)),
     check(f"w_z minus all on {split}: CI hi", b["hi"], ci_p[1], 1e-3, "Abstract, Results")
     check(f"w_z minus all on {split}: complexes", b["n_groups"], 116, 0, "Results")
 
+# --------------------- the repository's own headline table, which must agree ----------
+# README.md prints the same three rows as Table 1. They drifted apart once already: the
+# README carried a reader score from a script that lives in the working repository, under
+# a sentence promising that every row recomputes from compare.py here. Parsing the table
+# and checking it against the same JSON keeps that from happening again.
+README_ROWS = {"rdenet": "0.603 – 0.626", "hom99": "0.573", "holdoutprot": "0.579"}
+readme = (ROOT / "README.md").read_text(encoding="utf-8")
+for split, reader_cell in README_ROWS.items():
+    row = next((l for l in readme.splitlines()
+                if l.startswith(f"| `{split}` ")), None)
+    assert row is not None, f"README.md: no headline row for {split}"
+    cells = [c.strip().replace("**", "") for c in row.split("|")]
+    c = json.load(open(ROOT / "docs" / f"comparison_{split}.json"))
+    best = c["best_reader"]["reader_per_structure_pcc"]
+    # rdenet is a range: the two penalties the same selection returned on identical
+    # inputs, alpha 1 (the best score) and alpha 31.6 (the one the difference is quoted
+    # at). Everything else is scored at the single penalty its rule returned.
+    low = (next(r["reader_per_structure_pcc"] for r in c["penalty_curve"]
+                if abs(r["alpha"] - 31.622776601683796) < 1e-9)
+           if split == "rdenet" else best)
+    want = (f"{low:.3f} – {best:.3f}" if split == "rdenet" else f"{best:.3f}")
+    check(f"README row {split}: reader cell matches the curve",
+          float(cells[3] == want), 1.0, 0, "README.md")
+    check(f"README row {split}: head cell matches the ensemble",
+          float(cells[4]), round(c["head_ensemble"]["per_structure_pcc"], 3), 1e-9,
+          "README.md")
+    RESULTS.setdefault("readme", {})[split] = {"reader cell": cells[3],
+                                               "expected": want,
+                                               "head cell": cells[4]}
+
 # ------------------------------- SI S6, the inverted third baseline in the release -----
 allrel = rel[np.isfinite(rel.discovery_studio) & np.isfinite(rel.experimental_ddg)]
 ds, yall = allrel.discovery_studio.values, allrel.experimental_ddg.values

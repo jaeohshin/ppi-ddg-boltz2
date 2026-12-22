@@ -41,7 +41,7 @@ PDF는 커밋되지 않습니다.
 ### 2a. 이제 `./build.sh`가 숫자를 먼저 검사합니다
 
 `verify_numbers.py`가 **이 레포에서 재현 가능한 원고 숫자 102개를 전부 재계산해 원고에
-인쇄된 값과 대조**하고, 하나라도 어긋나면 **빌드를 세웁니다**. 현재 **173/173 일치**.
+인쇄된 값과 대조**하고, 하나라도 어긋나면 **빌드를 세웁니다**. 현재 **179/179 일치**.
 
 ```bash
 cd paper && python3 verify_numbers.py     # 표로 출력 + verified_numbers.json 기록
@@ -51,7 +51,8 @@ cd paper && python3 verify_numbers.py     # 표로 출력 + verified_numbers.jso
 블록 arm 15칸), abstract와 Results의 `wz − all` paired difference 3쌍, 계층별 paired
 difference(586/516/70/19행), 1XXM 민감도, SI S3 선택 규칙 5행과 여섯 행 분해, SI S4 확장
 그리드와 argmax 내부성, SI S5 LOFO 표, SI S6 부호 반전, 네 split의 fold 수와
-`holdoutprot` ≠ 릴리스 `ppiformer` 확인, 코호트 개수 전부. 상관계수는 **레포 자체 harness**(`mmcsm_bench.score`)로
+`holdoutprot` ≠ 릴리스 `ppiformer` 확인, **`README.md` 헤드라인 표**, 코호트 개수
+전부. 상관계수는 **레포 자체 harness**(`mmcsm_bench.score`)로
 계산하므로 원고가 인용한 바로 그 구간입니다.
 
 **주의 — bootstrap draw 수.** 계층별 구간은 `analyse_homology.py`의 루프(10,000 draws,
@@ -59,7 +60,7 @@ seed 0, early stop 없음)로 계산해야 재현됩니다. `mmcsm_bench.score.p
 4,000 draws여서 가장 작은 층(19행/7복합체)의 하한이 0.013 움직입니다. 스크립트 안에
 그 이유를 주석으로 적어 뒀습니다.
 
-### 2b. 찾아서 고친 오류 13건 ★
+### 2b. 찾아서 고친 오류 14건 ★
 
 **1차(표·산술):**
 
@@ -110,11 +111,24 @@ Results는 "costs −0.038"(부호값)으로 같은 양을 반대 부호로 적�
   `@inproceedings`로 고쳤습니다.
 - **arXiv:2404.10457은 여전히 맞습니다.** 웹 검색은 틀린 ID를 알려줍니다 — 아래 §3 참조.
 
-### 2b-2. 레포 쪽에 남은 불일치 (원고는 맞음)
+### 2b-2. 레포 문서도 같이 고쳤습니다 (오류 14)
 
-`README.md:55`가 `rdenet`을 **0.604–0.626, +0.015 [−0.023, +0.055]**로 적고 있는데,
-`docs/comparison_rdenet.json`은 **0.6031 / +0.0138 [−0.0236, +0.0539]**입니다. 원고가
-맞고 README가 오래된 값입니다. 원고 범위 밖이라 건드리지 않았습니다 — 고치실지 판단해 주세요.
+`README.md`의 헤드라인 표가 `rdenet`을 **0.604–0.626, +0.015 [−0.023, +0.055]**로 적고
+있었습니다. 0.604는 작업 레포 `table2_comparison.py`의 실행값이고 0.626은 커밋된 JSON
+값이라 **두 실행을 섞은 하이브리드**였는데, 바로 아래에서 "Every row recomputes from this
+repository — `python compare.py`"라고 주장하고 있었습니다. 그 주장이 거짓이었던 셈입니다.
+
+커밋된 `docs/comparison_rdenet.json` 값(**0.603 – 0.626, +0.014 [−0.024, +0.054]**)으로
+맞췄고, `hom99`의 CI 하한도 +0.030 → **+0.029**로 고쳤습니다(JSON 0.029467). 예전 실행
+쌍(0.6040 / 0.6216, +0.0147)은 `RESULTS.md`에 연혁으로 남겨 두었습니다.
+
+오류 11·12·13도 레포 문서에 그대로 있어서 같이 고쳤습니다:
+`README.md`, `RESULTS.md`, `prefold_probe/splits.py`, `docs/DEMO.md`,
+`review/README.md`, `compare.py`.
+
+**재발 방지.** `verify_numbers.py`가 이제 **`README.md`의 헤드라인 표를 직접 파싱해**
+JSON과 대조합니다(reader 칸과 head 칸). 0.604로 되돌려 보는 음성 테스트로 실제로
+빌드가 서는 것을 확인했습니다.
 
 ### 2c. 작업 레포 기록과 대조해 확인한 것 (오류 없음)
 

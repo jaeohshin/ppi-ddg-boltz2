@@ -29,9 +29,10 @@ README makes and nothing else tested - that on `holdoutprot` the gap is positive
 its interval clearing zero at every grid point from alpha 1 to 1000.
 
 It also explains two numbers that a single-alpha run would appear to contradict. The
-README pairs `rdenet` conservatively, quoting the difference against the *lower* of two
-reader runs (0.604, not 0.626), and its `hom99` reader figure of 0.573 is the best point
-on that split's own curve rather than the value at any fixed alpha.
+README quotes `rdenet` conservatively, at alpha 31.6 (0.603) rather than at the penalty
+with the best score (0.626), because two runs of this selection returned the two
+settings; and its `hom99` reader figure of 0.573 is the best point on that split's own
+curve rather than the value at any fixed alpha.
 
 About 25 GB of RAM and some tens of minutes, the same as `reproduce.py`.
 """

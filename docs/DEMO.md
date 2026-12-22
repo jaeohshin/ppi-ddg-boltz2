@@ -71,8 +71,9 @@ implementation and it is wrong for `rdenet`.
 | `hom99` | alpha 31.6, PCC 0.5733 | the same — `best_reader` is correct here |
 | `holdoutprot` | alpha 10, PCC 0.5788 | the same — `best_reader` is correct here |
 
-The README quotes `rdenet` conservatively, against the lower of two reader runs that
-selected different penalties on identical inputs (0.604 and 0.626). Taking the maximum
+The README quotes `rdenet` conservatively, at alpha 31.6 (0.6031) rather than at
+`best_reader` (0.6264): two runs of the same procedure on identical inputs returned the
+two settings. Taking the maximum
 would report the project's weakest claim as its strongest: on `rdenet` the interval spans
 zero at **every one of the 13 penalties** (`n_penalties_with_interval_excluding_zero` is
 `0` in that file). Read the value at alpha 31.6 out of `penalty_curve` for `rdenet`, and

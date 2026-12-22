@@ -276,8 +276,8 @@ single linkage; two PDB ids are linked when they share a chain cluster (10-08 f,
 
 | split | reader | head | reader − head |
 |---|---|---|---|
-| `rdenet` (PDB id) | 0.604 / 0.626 | 0.589 | +0.015 [−0.023, +0.055] |
-| `hom99` (127 groups) | 0.573 | 0.505 | +0.068 [+0.030, +0.109] |
+| `rdenet` (PDB id) | 0.603 / 0.626 | 0.589 | +0.014 [−0.024, +0.054] |
+| `hom99` (127 groups) | 0.573 | 0.505 | +0.068 [+0.029, +0.109] |
 | `holdoutprot` (159 groups) | 0.579 | 0.524 | +0.055 [+0.021, +0.088] |
 
 The reader falls −0.053 [−0.086, −0.021] from `rdenet` to `hom99`; the head falls −0.086,
@@ -289,14 +289,20 @@ Note against a "more room to fall" account: the reader starts higher (0.626 agai
 *and* falls less.
 
 The two `rdenet` reader values are the open penalty-selection problem of §7.1 in the
-headline table: the `table2` out-of-fold run scores 0.6040 and the report run 0.6216, and
-the +0.0147 difference quoted against the head's 0.5893 is measured on the first of them
-(2026-10-08 d). The `hom99` and `holdoutprot` rows carry no such ambiguity — there the
-difference is the subtraction of the two columns. This is the clearest reason the project
-settled on quoting the gap rather than a reader score.
+headline table. Both come from `docs/comparison_rdenet.json`: the penalty curve gives
+0.6264 at alpha 1 and 0.6031 at alpha 31.6, and two runs of the same selection procedure
+on identical inputs returned the two settings. The quoted difference, +0.0138 against the
+head's 0.5893, is the conservative end (alpha 31.6). An earlier pair of runs gave 0.6040
+(`table2_comparison.py`) and 0.6216 (the report run) with a difference of +0.0147
+(2026-10-08 d); those scripts live in the working repository and their numbers are not
+reproducible from here, so the committed curve is what this table quotes. The `hom99` and
+`holdoutprot` rows carry no such ambiguity — there the difference is the subtraction of
+the two columns. This is the clearest reason the project settled on quoting the gap
+rather than a reader score.
 
-`holdoutprot` is the SKEMPI curators' own grouping, is what PPIformer split on, and is the
-one Bushuiev et al. measured at 0% leakage. It is also the looser of the two controlled
+`holdoutprot` is the SKEMPI curators' own grouping, and is the feature PPIformer built its
+SKEMPI folds on — which is why Bushuiev et al.'s 0% leakage, measured on those released
+folds rather than on ours, carries over to it by construction. It is also the looser of the two controlled
 splits (159 groups against 127), so the gap is not an artefact of over-strict grouping.
 Two splits built on unrelated principles agree to within 0.013.
 
