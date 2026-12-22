@@ -155,9 +155,10 @@ $10\times3$ repeats, row-level       & $w{=}4,\alpha{=}0.1$    & $0.8213$ & $0.8
 The same sensitivity is why the \textit{rdenet} entry of Table~1 in the main text is a
 range. On that split the ridge scores $0.6264$ at $\alpha{=}1$ and $0.6031$ at
 $\alpha{=}31.6$, and two runs of the same procedure returned the two settings. The
-difference against the trained head over that interval stays between $+0.0014$ and
+difference against the trained head over that interval stays between $+0.0138$ and
 $+0.0370$, and no penalty on the grid gives an interval excluding zero, so the
-qualitative statement for \textit{rdenet} does not depend on the choice.
+qualitative statement for \textit{rdenet} does not depend on the choice. Table~1 of the
+main text quotes the difference at the lower end, $\alpha{=}31.6$.
 
 %% ===========================================================================
 \section{Penalty grid and the fourth split}
@@ -172,7 +173,9 @@ the grid was extended to $10^{7}$ with the argmax asserted to be interior. On th
 extended grid the $w_{z}$ arm scores $0.5890$, $0.5784$ and $0.5759$ on the three splits,
 differing from the shared-grid values of Table~2 by at most $0.001$.
 
-On \textit{ppiformer}, the similarity-aware split, the $128$-wide arm scores $0.5731$.
+On \textit{ppiformer} -- the released fold assignment of \citet{bushuiev2024ppiformer},
+which groups by the same \texttt{Hold\_out\_proteins} feature as \textit{holdoutprot} and
+ships four folds -- the $128$-wide arm scores $0.5731$.
 
 %% ===========================================================================
 \section{The family-disjoint refit}
@@ -237,11 +240,18 @@ $[-1.532,+0.048]$.
 
 The release ships predictions for a third baseline besides FoldX. Scored on the $586$
 rows, those predictions give Pearson $-0.414$ $[-0.526,-0.294]$ and Spearman $-0.427$,
-against the $+0.39$ printed for that method in the original publication. Every other
-baseline in the release reproduces its printed value to two decimals. The sign is
-therefore inverted somewhere between the published table and the released file; which
-side owns the inversion cannot be settled without a run of that method or a statement
-from its authors, and the row is left out of Table~3 of the main text for that reason.
+against the $+0.39$ printed for that method in the original publication.
+
+Negating them recovers the printed figures exactly. Over all $595$ released rows the
+predictions as shipped give Pearson $-0.390$ and RMSE $5.575$; negated, $+0.390$ and RMSE
+$3.073$, against the printed $+0.39$ and $3.07$. Two figures agreeing at once is not a
+coincidence of rounding, so the published values were computed on numbers of the opposite
+sign to the ones released. FoldX, by contrast, reproduces as shipped ($+0.395$ and
+$5.277$ against a printed $0.39$ and $5.27$).
+
+Which side owns the inversion cannot be settled without a run of that method or a
+statement from its authors, and the row is left out of Table~3 of the main text for that
+reason.
 
 %% ===========================================================================
 \section{Approaches measured and not retained}

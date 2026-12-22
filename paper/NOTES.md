@@ -41,15 +41,17 @@ PDF는 커밋되지 않습니다.
 ### 2a. 이제 `./build.sh`가 숫자를 먼저 검사합니다
 
 `verify_numbers.py`가 **이 레포에서 재현 가능한 원고 숫자 102개를 전부 재계산해 원고에
-인쇄된 값과 대조**하고, 하나라도 어긋나면 **빌드를 세웁니다**. 현재 **102/102 일치**.
+인쇄된 값과 대조**하고, 하나라도 어긋나면 **빌드를 세웁니다**. 현재 **173/173 일치**.
 
 ```bash
 cd paper && python3 verify_numbers.py     # 표로 출력 + verified_numbers.json 기록
 ```
 
-덮는 범위: 본문 Table 3 전부(FoldX·RMSE·MAE·CI 포함), 계층별 paired difference
-(586/516/70/19행), 1XXM 민감도, SI S3 선택 규칙 5행, SI S4 확장 그리드와 argmax 내부성,
-SI S5 LOFO 표, 코호트 개수 전부. 상관계수는 **레포 자체 harness**(`mmcsm_bench.score`)로
+덮는 범위: 본문 **Table 1·2·3 전부**(FoldX·RMSE·MAE·CI, head 3-seed ensemble, clear 칸,
+블록 arm 15칸), abstract와 Results의 `wz − all` paired difference 3쌍, 계층별 paired
+difference(586/516/70/19행), 1XXM 민감도, SI S3 선택 규칙 5행과 여섯 행 분해, SI S4 확장
+그리드와 argmax 내부성, SI S5 LOFO 표, SI S6 부호 반전, 네 split의 fold 수와
+`holdoutprot` ≠ 릴리스 `ppiformer` 확인, 코호트 개수 전부. 상관계수는 **레포 자체 harness**(`mmcsm_bench.score`)로
 계산하므로 원고가 인용한 바로 그 구간입니다.
 
 **주의 — bootstrap draw 수.** 계층별 구간은 `analyse_homology.py`의 루프(10,000 draws,
@@ -57,20 +59,62 @@ seed 0, early stop 없음)로 계산해야 재현됩니다. `mmcsm_bench.score.p
 4,000 draws여서 가장 작은 층(19행/7복합체)의 하한이 0.013 움직입니다. 스크립트 안에
 그 이유를 주석으로 적어 뒀습니다.
 
-### 2b. 찾아서 고친 오류 6건 ★
+### 2b. 찾아서 고친 오류 13건 ★
+
+**1차(표·산술):**
 
 | # | 무엇이 틀렸나 | 어디 | 고친 값 |
 |---|---|---|---|
 | 1 | SI S3 1행이 **1,237행 피팅의 숫자**를 1,231행 선택 결과로 달아 놓음 | SI S3 표, `docs/SELECTION.md` | ρ 0.8197→**0.8146**, r 0.8697→**0.8683**, RMSE 1.402→**1.408** |
 | 2 | 같은 절 산문이 분해의 시작점을 0.8697로 적어, −0.0049와 +0.0014가 서로 안 맞음 | SI S3, `docs/SELECTION.md` | "0.8683 → 0.8648", 총 −0.0035 = 데이터 +0.0014 + argmax −0.0049 |
-| 3 | "0.12 below (0.492 against 0.590)" — **0.492 대 0.590은 0.098**이고, 0.12는 recycle-10(0.468)의 격차 | SI S1 | "0.10 below", 0.12는 ten recycles 쪽으로 |
-| 4 | "All five printed values lie inside the corresponding intervals" — 표는 **6행**이고 구간은 **HER2 하나뿐** | SI S1 | HER2 5 fold / 구간 1개로 정확히 다시 씀 |
-| 5 | `wsi`만 점값 0.025 (두 arm은 0.0215와 0.0249) | SI S2 | **0.022–0.025** (wz를 범위로 적은 것과 통일) |
-| 6 | without-1XXM 구간 하한 **−1.445가 레포 어디에도 없음** (제가 원고 작업 중 계산) | SI S5 | 스크립트 값 **−1.532**. family-new 상한도 −0.004→**−0.005** |
+| 3 | "0.12 below (0.492 against 0.590)" — **0.492 대 0.590은 0.098** | SI S1 | "0.10 below", 0.12는 ten recycles 쪽으로 |
+| 4 | "All five printed values lie inside the corresponding intervals" — 표는 **6행**, 구간은 **HER2 하나뿐** | SI S1 | 정확히 다시 씀 + HER2의 9개 제외 규칙 명시 |
+| 5 | `wsi`만 점값 0.025 (두 arm은 0.0215, 0.0249) | SI S2 | **0.022–0.025** |
+| 6 | without-1XXM 하한 **−1.445가 레포 어디에도 없음** | SI S5 | 스크립트 값 **−1.532** |
+
+**2차(내부 정합성·인용·부호):**
+
+| # | 무엇이 틀렸나 | 어디 | 고친 값 |
+|---|---|---|---|
+| 7 | "Every other baseline reproduces its printed value to two decimals" — **mmCSM-PPI는 0.687 대 인쇄 0.70**, ZEMu는 2.134 대 2.11 | SI S6 | FoldX만 두 자리로 재현된다고 정확히 씀 |
+| 8 | "the difference ... stays between **+0.0014** and +0.0370" — α=1~31.6 구간의 최솟값은 **+0.0138** | SI S3 | **+0.0138**, Table 1이 하단을 인용한다는 점 명시 |
+| 9 | "adding wsi to ws changes the score by at most **0.002**" — holdoutprot에서 **0.0032** | 본문 Results | **0.003** (controlled 한정 문구도 제거 — 세 split 모두 해당) |
+| 10 | Table 2의 `wsi+ws` / holdoutprot 칸: 실제 **0.491460** | 본문 Table 2 | 0.492 → **0.491** |
+| 11 | 누출 수치를 "**iAlign** measurements"라고 적음 — 논문은 **iDist**로 측정 | 본문 Methods | iDist(iAlign의 alignment-free 근사)로 정정 |
+| 12 | **0%를 `holdoutprot`의 측정값으로 제시** — 실제로는 릴리스 `ppiformer` fold에 대한 측정 | 본문 Methods, Table 1 주 | 같은 feature로 묶었을 뿐 "측정이 아니라 구성상 물려받은 성질"이라고 명시 |
+| 13 | `ppiformer`를 "the similarity-aware split"이라 설명 — 실제로는 **같은 `Hold_out_proteins`** 기반 + ΔΔG 층화, **fold가 4개** | 본문 Methods, SI S4 | 정확히 다시 씀 |
 
 1·2번은 `docs/SELECTION.md`가 상류 원인이라 거기도 고쳤습니다.
 `selection_study/*_PLAN.md` 두 곳에도 같은 0.8697이 남아 있는데, **사전등록 문서라
 일부러 두었습니다** — 기록을 소급해 고치면 안 되므로.
+
+**9번과 10번은 presentational 정리도 같이 했습니다.** abstract는 "costs 0.038"(양수),
+Results는 "costs −0.038"(부호값)으로 같은 양을 반대 부호로 적고 있었습니다. Results를
+"changes the score by ... : a cost only on the leaked split"으로 바꿨습니다.
+
+### 2b-1. 레퍼런스 — 1차 출처로 확인 ★
+
+- **"56% 누출"은 정확합니다.** arXiv:2404.10457 본문: *"iDist identifies 0% leakage compared
+  to **56% leakage with a PPI code-based split (Luo et al., 2023)**"*, 그리고 *"On average,
+  iDist detects 56% (57%, 57%, and 54%) of the test PPIs as leaked"*. 단 **측정 도구는
+  iDist**이고, **0%는 PPIformer의 fold**에 대한 것입니다 → 오류 11·12.
+- **PPIformer의 SKEMPI 분할이 곧 `Hold_out_proteins`입니다.** arXiv:2310.18515 본문:
+  *"we divide SKEMPI v2.0 into 3 cross-validation folds based on the Hold_out_proteins
+  feature, as originally proposed by the dataset authors"* + ΔΔG 층화 + 5개 distinct PPI를
+  테스트용으로 미리 분리. 그래서 `ppiformer.csv`는 **fold가 4개**이고 340 PDB를 덮으며,
+  우리 `holdoutprot.csv`(333 PDB, 3-fold)와 **일치율 58.6%로 다른 분할**입니다.
+- **Luo 외 ICLR 2023 확인.** 11th ICLR, Kigali, 2023-05-01~05. 저자 6명 일치.
+  OpenReview `_X9Yl1K2mD`를 bib에 넣고 bioRxiv DOI는 note로 내렸습니다.
+- **`bushuiev2024leakage`는 arXiv가 아니라 워크숍 논문입니다.** *ICLR 2024 Workshop on
+  Generative and Experimental Perspectives for Biomolecular Design (GEM)*. `@article` →
+  `@inproceedings`로 고쳤습니다.
+- **arXiv:2404.10457은 여전히 맞습니다.** 웹 검색은 틀린 ID를 알려줍니다 — 아래 §3 참조.
+
+### 2b-2. 레포 쪽에 남은 불일치 (원고는 맞음)
+
+`README.md:55`가 `rdenet`을 **0.604–0.626, +0.015 [−0.023, +0.055]**로 적고 있는데,
+`docs/comparison_rdenet.json`은 **0.6031 / +0.0138 [−0.0236, +0.0539]**입니다. 원고가
+맞고 README가 오래된 값입니다. 원고 범위 밖이라 건드리지 않았습니다 — 고치실지 판단해 주세요.
 
 ### 2c. 작업 레포 기록과 대조해 확인한 것 (오류 없음)
 
@@ -90,15 +134,16 @@ clean) — 다만 로컬 git 히스토리로 충분합니다.
 | 라벨 5,471/5,471 WT, 99.3% mutant | 2026-10-06 `label_identity.py` | ✓ 정확히 일치 |
 | cosine 0.95 (저자 대비) / 0.92 (자체 두 run) | 2026-10-09 | ✓ 둘 다 wz 기준으로 맞음 |
 
-### 2d. 아직 남은 검증 (3·4·5·6번 항목)
+### 2d. 아직 남은 검증
 
-- **내부 정합성 전수 점검** — abstract ↔ Results ↔ 표 ↔ 그림 캡션에서 같은 양이 다른 값으로
-  적혀 있는지. 자동 스윕은 "레포 어딘가에 존재하느냐"만 봤습니다. 특히 `cohort1231`(r 0.868,
-  RMSE 1.408)과 `cohort1237`(0.865, 1.436)이 섞이지 않았는지 — **오류 1이 정확히 그 사고였습니다.**
-- **인용 내용** — 서지는 확인했지만 주장은 안 봤습니다. 특히 **"56% 누출"**이 Bushuiev 외에서
-  그 정의로 그 값인지. Luo 외 ICLR 2023 서지.
-- **부호 규약** — SI S6의 Discovery Studio 부호 주장.
-- **그림 캡션 수치** — 그림 자체는 JSON에서 계산하지만 캡션은 손으로 적었습니다.
+1차와 2차를 돌린 뒤 남은 것은 두 가지뿐입니다.
+
+- **그림 안에 그려진 좌표.** 캡션과 표의 수치는 전부 검증됐고 그림 스크립트도 같은 JSON을
+  읽지만, **막대 길이와 점 위치 자체를 픽셀 단위로 대조하지는 않았습니다.** `fig2b`의
+  "thick where the interval excludes zero"가 7개인지는 `clear` 칸으로 간접 확인됐습니다.
+- **인용문의 나머지 주장.** 56%·0%·PPIformer 분할·Luo 서지는 1차 출처로 확인했습니다.
+  PreFold-dG(`park2026prefolddg`)에서 인용한 프로토콜 문장들은 `docs/PUBLISHED_FIGURES.md`에
+  §번호와 함께 **verbatim으로 보관**돼 있어 추가 확인이 쉽습니다.
 
 ### 2e. 재실행이 필요하면 — 막혀 있지 않습니다
 
@@ -115,12 +160,12 @@ clean) — 다만 로컬 git 히스토리로 충분합니다.
 10개 전부 출판사 기록이나 arXiv 메타데이터로 2026-12-22에 확인했습니다. 두 가지 주의:
 
 - **`arXiv:2404.10457`은 맞습니다.** Bushuiev 외, *Revealing data leakage in protein
-  interaction benchmarks*. 웹 검색을 하면 "그건 2310.18515다"라고 틀리게 알려줍니다 —
-  2310.18515는 같은 그룹의 **다른** 논문(PPIformer/PPIRef, ICLR 2024)이고, 이 원고는
-  **둘 다** 인용합니다(누출 측정 / `ppiformer` split). 나중에 누가 "오타"라고 고치지 않도록
-  적어 둡니다.
-- **Luo 외 (RDE-Network)** 는 bioRxiv DOI만 확인했고, ICLR 2023으로 인용했습니다.
-  ICLR 서지정보를 한 번 확인해 주세요.
+  interaction benchmarks* (ICLR 2024 GEM workshop). 웹 검색을 하면 "그건 2310.18515다"라고
+  틀리게 알려줍니다 — 2310.18515는 같은 그룹의 **다른** 논문(PPIformer, ICLR 2024)이고,
+  이 원고는 **둘 다** 인용합니다(누출 측정 / `ppiformer` split). 나중에 누가 "오타"라고
+  고치지 않도록 적어 둡니다. 2026-12-22에 두 논문 **본문을 직접 받아** 확인했습니다 (§2b-1).
+- **Luo 외 (RDE-Network)** 의 ICLR 2023 서지를 확인해 bib을 고쳤습니다 (§2b-1).
+  OpenReview `_X9Yl1K2mD`, bioRxiv DOI는 note로.
 - PreFold-dG 저자명은 PMC 기록에서 가져왔습니다. `docs/PUBLISHED_FIGURES.md`에 적힌
   **정오표(*Bioinformatics* 42(12), btag850)** 는 편집상 수정이라 인용하지 않았습니다.
   필요하면 추가하세요.

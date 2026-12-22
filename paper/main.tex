@@ -141,15 +141,23 @@ Fitting the same concatenation under a single shared penalty instead scores $0.5
 per-structure PCC; the width normalisation of Eq.~\ref{eq:kernel} recovers $0.59$--$0.61$ on
 the same rows (Supplementary Section~S2).
 
-\subsection{Splits}
+\subsection{Splits}\label{sec:methods_splits}
 Four partitions of the cohort are used, differing only in what is held together.
 \textit{rdenet} groups variants by PDB entry, the protocol of \citet{luo2023rde} and the
 one under which \citet{park2026prefolddg} report. \textit{hom99} groups by single-linkage
-clusters at $99\%$ chain sequence identity ($127$ groups). \textit{holdoutprot} uses the
-SKEMPI curators' own \texttt{Hold\_out\_proteins} assignment ($159$ groups).
-\textit{ppiformer} is the similarity-aware split of \citet{bushuiev2024ppiformer}. The
-external leakage percentages quoted in Table~\ref{tab:splits} are the iAlign
-measurements of these splits reported by \citet{bushuiev2024leakage}, not ours.
+clusters at $99\%$ chain sequence identity ($127$ groups). \textit{holdoutprot} is our own grouping by
+the SKEMPI curators' \texttt{Hold\_out\_proteins} assignment ($159$ groups).
+\textit{ppiformer} is the fold assignment released with \citet{bushuiev2024ppiformer},
+which groups by that same \texttt{Hold\_out\_proteins} feature with the $\Delta\Delta G$
+distribution stratified across folds, and which ships four folds rather than three.
+
+The leakage percentages quoted in Table~\ref{tab:splits} are not ours: they are
+\citeauthor{bushuiev2024leakage}'s iDist measurements, an alignment-free approximation of
+iAlign over interface structures. The $56\%$ is their figure for the PDB-code split of
+\citet{luo2023rde}, which \textit{rdenet} follows. The $0\%$ is their figure for the
+released \citet{bushuiev2024ppiformer} folds; \textit{holdoutprot} is not that fold
+assignment but groups by the same feature, so it inherits the property by construction
+rather than by measurement.
 
 \subsection{Evaluation}
 The reported metric is per-structure PCC: a Pearson correlation computed inside each
@@ -224,8 +232,10 @@ Split & Leakage & Ridge & Head & Difference [95\% CI] & Clear \\
 \end{tabular*}
 \begin{tablenotes}
 \item n.m., not measured by \citet{bushuiev2024leakage}; \textit{hom99} excludes
-near-identical chains by construction. The ridge entry for \textit{rdenet} is a range;
-see Section~\ref{sec:results} and Supplementary Section~S3.
+near-identical chains by construction. The $0\%$ was measured on the released
+\textit{ppiformer} folds, which group by the same feature as \textit{holdoutprot}; see
+Section~\ref{sec:methods_splits}. The ridge entry for \textit{rdenet} is a range; see
+Section~\ref{sec:results} and Supplementary Section~S3.
 \end{tablenotes}
 \end{table}
 
@@ -235,13 +245,13 @@ Each block subset was refitted from scratch with its own penalty curve
 (Fig.~\ref{fig:blocks}, Table~\ref{tab:blocks}). The $128$-dimensional pair block alone
 reaches $0.588$, $0.578$ and $0.575$ on the three splits, against $0.626$, $0.573$ and
 $0.579$ for the full feature set. Paired on identical rows and folds, dropping the
-$294{,}912$ sequence dimensions costs $-0.038$ $[-0.073,-0.004]$ on \textit{rdenet},
-$+0.005$ $[-0.011,+0.023]$ on \textit{hom99} and $-0.004$ $[-0.040,+0.037]$ on
-\textit{holdoutprot}.
+$294{,}912$ sequence dimensions changes the score by $-0.038$ $[-0.073,-0.004]$ on
+\textit{rdenet}, $+0.005$ $[-0.011,+0.023]$ on \textit{hom99} and $-0.004$
+$[-0.040,+0.037]$ on \textit{holdoutprot}: a cost only on the leaked split.
 
 The two sequence blocks are not equivalent to one another. $w_{si}$ alone reaches
 $0.30$--$0.33$ against $0.45$--$0.56$ for $w_{s}$ at identical width, and adding $w_{si}$
-to $w_{s}$ changes the score by at most $0.002$ on the controlled splits.
+to $w_{s}$ changes the score by at most $0.003$.
 
 \begin{figure*}[t]
 \centering
@@ -262,7 +272,7 @@ Blocks & Width & \textit{rdenet} & \textit{hom99} & \textit{holdoutprot} \\
 \midrule
 all three            & $295{,}040$ & $0.626$ & $0.573$ & $0.579$ \\
 $w_{z}$              & $128$       & $0.588$ & $0.578$ & $0.575$ \\
-$w_{si}\!+\!w_{s}$   & $294{,}912$ & $0.560$ & $0.452$ & $0.492$ \\
+$w_{si}\!+\!w_{s}$   & $294{,}912$ & $0.560$ & $0.452$ & $0.491$ \\
 $w_{s}$              & $147{,}456$ & $0.558$ & $0.450$ & $0.488$ \\
 $w_{si}$             & $147{,}456$ & $0.326$ & $0.299$ & $0.306$ \\
 \bottomrule

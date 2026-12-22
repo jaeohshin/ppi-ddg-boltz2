@@ -214,6 +214,113 @@ for split, a_p, pcc_p in [("rdenet", 56, 0.5890), ("hom99", 100, 0.5784),
     check(f"SI S4 {split}: variants", pb[split]["n_variants"], 5731, 0, "Methods")
     check(f"SI S4 {split}: complexes", pb[split]["n_structures"], 333, 0, "Methods")
 
+# ------------------------------------------- Table 1, the ridge against the head -------
+TAB1 = {"rdenet":      (0.589, 0.626, 0.603, 31.622776601683796, 0.014, (-0.024, 0.054), 0),
+        "hom99":       (0.505, 0.573, None, None,                0.068, (0.029, 0.109), 7),
+        "holdoutprot": (0.524, 0.579, None, None,                0.055, (0.021, 0.088), 7)}
+RESULTS["table1"] = {}
+for split, (head_p, hi_p, lo_p, lo_alpha, d_p, ci_p, clear_p) in TAB1.items():
+    c = json.load(open(ROOT / "docs" / f"comparison_{split}.json"))
+    RESULTS["table1"][split] = {"head_ensemble": c["head_ensemble"]["per_structure_pcc"],
+                                "best_reader": c["best_reader"],
+                                "clear": c["n_penalties_with_interval_excluding_zero"]}
+    check(f"Table 1 {split}: head (3-seed ensemble)",
+          c["head_ensemble"]["per_structure_pcc"], head_p, 1e-3, "Table 1")
+    check(f"Table 1 {split}: ridge, best penalty",
+          c["best_reader"]["reader_per_structure_pcc"], hi_p, 1e-3, "Table 1")
+    check(f"Table 1 {split}: clear of 13",
+          c["n_penalties_with_interval_excluding_zero"], clear_p, 0, "Table 1, Fig. 2b")
+    check(f"Table 1 {split}: variants", c["n_variants"], 5731, 0, "Methods")
+    check(f"Table 1 {split}: complexes scored", c["n_complexes_scored"], 116, 0, "Methods")
+    # the quoted difference: rdenet is quoted at the low end of its range, the others at
+    # the penalty their rule returned
+    row = (c["best_reader"] if lo_alpha is None else
+           next(r for r in c["penalty_curve"] if abs(r["alpha"] - lo_alpha) < 1e-9))
+    check(f"Table 1 {split}: difference", row["delta"], d_p, 1e-3, "Table 1")
+    check(f"Table 1 {split}: difference CI lo", row["ci95"][0], ci_p[0], 1e-3, "Table 1")
+    check(f"Table 1 {split}: difference CI hi", row["ci95"][1], ci_p[1], 1e-3, "Table 1")
+    if lo_p is not None:
+        check(f"Table 1 {split}: low end of the range",
+              row["reader_per_structure_pcc"], lo_p, 1e-3, "Table 1, SI S3")
+
+# ------------------------------------------------ Table 2, which blocks carry it -------
+BA = json.load(open(ROOT / "block_ablation.json"))
+
+
+def arm_best(split, arm):
+    return max(BA[split]["arms"][arm]["curve"],
+               key=lambda r: r["per_structure_pcc"])["per_structure_pcc"]
+
+
+TAB2 = {"all": (0.626, 0.573, 0.579), "wz": (0.588, 0.578, 0.575),
+        "seq": (0.560, 0.452, 0.491), "ws": (0.558, 0.450, 0.488),
+        "wsi": (0.326, 0.299, 0.306)}
+RESULTS["table2"] = {}
+for arm, printed in TAB2.items():
+    RESULTS["table2"][arm] = {}
+    for split, v in zip(("rdenet", "hom99", "holdoutprot"), printed):
+        got = arm_best(split, arm)
+        RESULTS["table2"][arm][split] = got
+        check(f"Table 2 {arm} on {split}", got, v, 1e-3, "Table 2, Fig. 3a")
+
+# the Results sentence about the two sequence blocks
+inc = [arm_best(s, "seq") - arm_best(s, "ws") for s in ("rdenet", "hom99", "holdoutprot")]
+RESULTS["wsi_increment"] = dict(zip(("rdenet", "hom99", "holdoutprot"), inc))
+check("largest gain from adding w_si to w_s", max(inc), 0.003, 5e-4, "Results")
+check("w_si alone, lowest", min(arm_best(s, "wsi") for s in TAB1), 0.30, 5e-3, "Results")
+check("w_si alone, highest", max(arm_best(s, "wsi") for s in TAB1), 0.33, 5e-3, "Results")
+check("w_s alone, lowest", min(arm_best(s, "ws") for s in TAB1), 0.45, 5e-3, "Results")
+check("w_s alone, highest", max(arm_best(s, "ws") for s in TAB1), 0.56, 5e-3, "Results")
+
+# the paired wz-minus-all difference, abstract and Results
+PB = json.load(open(ROOT / "pairblock_bootstrap.json"))
+RESULTS["pair_block_vs_all"] = PB
+for split, d_p, ci_p in [("rdenet", -0.038, (-0.073, -0.004)),
+                         ("hom99", 0.005, (-0.011, 0.023)),
+                         ("holdoutprot", -0.004, (-0.040, 0.037))]:
+    b = PB[split]["boot"]
+    check(f"w_z minus all on {split}", b["delta"], d_p, 1e-3, "Abstract, Results")
+    check(f"w_z minus all on {split}: CI lo", b["lo"], ci_p[0], 1e-3, "Abstract, Results")
+    check(f"w_z minus all on {split}: CI hi", b["hi"], ci_p[1], 1e-3, "Abstract, Results")
+    check(f"w_z minus all on {split}: complexes", b["n_groups"], 116, 0, "Results")
+
+# ------------------------------- SI S6, the inverted third baseline in the release -----
+allrel = rel[np.isfinite(rel.discovery_studio) & np.isfinite(rel.experimental_ddg)]
+ds, yall = allrel.discovery_studio.values, allrel.experimental_ddg.values
+RESULTS["third_baseline"] = {
+    "released rows": int(len(allrel)),
+    "as shipped": metrics(yall, ds),
+    "negated": metrics(yall, -ds),
+    "foldx": metrics(allrel.experimental_ddg.values, allrel.foldx.values)}
+check("SI S6 released rows", len(allrel), 595, 0, "SI S6")
+check("SI S6 as shipped: r", metrics(yall, ds)["pearson"], -0.390, 5e-4, "SI S6")
+check("SI S6 as shipped: RMSE", metrics(yall, ds)["rmse"], 5.575, 5e-4, "SI S6")
+check("SI S6 negated: r", metrics(yall, -ds)["pearson"], 0.390, 5e-4, "SI S6")
+check("SI S6 negated: RMSE", metrics(yall, -ds)["rmse"], 3.073, 5e-4, "SI S6")
+check("SI S6 FoldX as shipped: r",
+      metrics(yall, allrel.foldx.values)["pearson"], 0.395, 5e-4, "SI S6")
+check("SI S6 FoldX as shipped: RMSE",
+      metrics(yall, allrel.foldx.values)["rmse"], 5.277, 5e-4, "SI S6")
+check("SI S6 on the 586 rows: r", metrics(Y, J.discovery_studio.values)["pearson"],
+      -0.414, 5e-4, "SI S6")
+check("SI S6 on the 586 rows: rho", metrics(Y, J.discovery_studio.values)["spearman"],
+      -0.427, 5e-4, "SI S6")
+
+# --------------------------------------- the four splits, as the Methods describe them --
+SP = ROOT / "data" / "split"
+folds = {n: pd.read_csv(SP / f"{n}.csv").drop_duplicates("PDB")
+         for n in ("rdenet", "ppiformer", "hom99", "holdoutprot")}
+RESULTS["splits"] = {n: {"pdbs": int(len(d)), "folds": int(d.fold.nunique())}
+                     for n, d in folds.items()}
+check("ppiformer ships four folds", folds["ppiformer"].fold.nunique(), 4, 0, "Methods, SI S4")
+for n in ("rdenet", "hom99", "holdoutprot"):
+    check(f"{n} is three-fold", folds[n].fold.nunique(), 3, 0, "Methods")
+# holdoutprot is not the released ppiformer assignment: the Methods now say so
+ovl = folds["ppiformer"].set_index("PDB").fold.align(
+    folds["holdoutprot"].set_index("PDB").fold, join="inner")
+check("holdoutprot differs from the released ppiformer folds",
+      float((ovl[0] == ovl[1]).mean() < 1.0), 1.0, 0, "Methods")
+
 # ---------------------------------------------------------------------- report ---------
 bad = [c for c in CHECKS if not c[4]]
 if "--json" not in sys.argv:
