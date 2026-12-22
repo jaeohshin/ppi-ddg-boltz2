@@ -66,6 +66,7 @@ This README is an overview. It is not the primary record of anything below.
 | `docs/PAIR_BLOCK.md` | inside the 128: four dimensions are enough, and the strong ones are copies of each other |
 | `docs/SELECTION.md` | how the penalty is chosen, four rules compared, and the two things that are not settled |
 | `docs/PROVENANCE.md` | which files every number is fitted on, with hashes, and what may be added to the cohort |
+| `docs/PUBLISHED_FIGURES.md` | the published figures quoted beside ours, their tables, their protocols, and what is not comparable |
 | [head_predictions/README.md](head_predictions/README.md) | the head's out-of-fold predictions, why they are committed, and the aggregation the Results table uses |
 | `reproduction/` | refitting on our own Boltz-2 inference instead of the authors' pickles, and what that test does and does not license |
 | `mmcsm-ppi/` | a separate, self-contained harness scoring any predictor against mmCSM-PPI, FoldX, Discovery Studio and ZEMu on the same rows |

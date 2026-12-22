@@ -169,8 +169,18 @@ python reproduce.py --pickles <dir> --split holdoutprot --verify-digest
   — PPIformer 및 유사도 인지 분할(`data/split/ppiformer.csv`)의 출처.
   [PPIRef](https://github.com/anton-bushuiev/PPIRef) ·
   [PPIformer](https://github.com/anton-bushuiev/PPIformer)
-- **PreFold-dG** — 본 연구가 읽어 들이는 Boltz-2 표현의 출처.
-  [github.com/LGAI-Research/PreFold-dG](https://github.com/LGAI-Research/PreFold-dG)
+- Park J, Kim D, Kim K, et al. **PreFold-dG**: estimating binding affinity of
+  protein–protein interaction from intermediate representations of protein folding model.
+  *Bioinformatics* 42(Suppl. 2):btag489 (2026). doi:10.1093/bioinformatics/btag489 —
+  본 연구가 읽어 들이는 Boltz-2 표현의 출처.
+  [github.com/LGAI-Research/PreFold-dG](https://github.com/LGAI-Research/PreFold-dG).
+  정정 공지 *Bioinformatics* 42(12):btag850은 저자 각주만 바로잡은 것이며 수치는 바뀌지 않았다.
+- Tao Y, et al. **Pythia-PPI**. *National Science Review* 12(6):nwaf231 (2025).
+  doi:10.1093/nsr/nwaf231
+- 위 두 논문에서 인용한 인쇄 수치와 그 평가 프로토콜은
+  [`docs/PUBLISHED_FIGURES.md`](../docs/PUBLISHED_FIGURES.md)에 표째로 옮겨 두었다.
+  **RMSE에는 두 논문 모두 단위를 적지 않았고**, Pythia-PPI는 폴드를 PDB 단위로 묶었다는
+  서술이 없다 — 즉 그 행은 상동성이 통제된 결과가 아니다.
 
 ## 라이선스
 

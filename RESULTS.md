@@ -153,6 +153,10 @@ From the released pickles alone (10-07 d, e):
 | HER2, 419 variants, PCC | 0.546 [0.483, 0.606] | 0.524 |
 | HER2, SRCC | 0.542 | 0.529 |
 
+The printed column, its table numbers and the protocol behind it are recorded verbatim in
+[`docs/PUBLISHED_FIGURES.md`](docs/PUBLISHED_FIGURES.md), together with the figures of the
+other published method we quote beside ours.
+
 Higher on all five HER2 folds, but the published value is inside the interval: a match,
 not a win. Two asymmetries favour the reader and should be stated — it never sees HER2,
 while the published protocol selects a stopping epoch on it.
@@ -176,8 +180,18 @@ artefact: within-complex ΔΔG spread 0.476 against 0.488, 27 variants per compl
 
 Computing chain identity between those complexes from the Boltz input sequences (10-08 e):
 at 99% identity the **50 PDB ids collapse to 22 clusters** and the 25 scored ones to 13,
-with a single cluster of 14 hen-lysozyme complexes. A split by PDB id puts the same
-antibody on both sides.
+with a single cluster of 14 complexes. A split by PDB id puts the same antibody on both
+sides.
+
+Re-measured from an independent starting point on 2026-12-22 -- the AB/AG rows of
+`skempi_v2.csv` rather than the Boltz inputs, and RCSB's deposited FASTA for the 23
+entries absent from the local set -- the same aligner returns the same 50 entries, the
+same 22 clusters and the same cluster of 14. One wording correction to the figure as it
+has been quoted: **13** of those 14 have hen egg-white lysozyme as the antigen. The
+fourteenth, 1DVF, is an anti-idiotypic antibody with no lysozyme in it at all; it joins
+the cluster because it shares the D1.3 antibody chains with 1VFB. The cluster is held
+together by a shared antibody as much as by a shared antigen, which is the point the
+number was making.
 
 ### 4.2 Refitting under control
 
