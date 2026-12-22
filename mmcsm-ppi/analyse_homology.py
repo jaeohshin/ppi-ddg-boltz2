@@ -1,8 +1,11 @@
 """Cluster the 147 mmCSM-PPI complexes into protein families, then score both
 methods on the blind complexes whose family the training set never contained."""
 import csv, glob, os, sys, time, collections, json
+import warnings
 import numpy as np
 from scipy import stats
+for _c in ("ConstantInputWarning", "NearConstantInputWarning"):
+    if hasattr(stats, _c): warnings.simplefilter("ignore", getattr(stats, _c))
 
 USAGE = """usage: analyse_homology.py <release dir> <fasta dir> <identity> [predictions.csv] [out dir]
 
@@ -100,12 +103,15 @@ def sc(rs, label):
     out.append(f"mmCSM r={stats.pearsonr(y[k],mm[k])[0]:+.3f} rho={stats.spearmanr(y[k],mm[k])[0]:+.3f} RMSE={np.sqrt(((y[k]-mm[k])**2).mean()):.2f}")
     if k.sum() >= 5:
         out.append(f"| ridge r={stats.pearsonr(y[k],rg[k])[0]:+.3f} rho={stats.spearmanr(y[k],rg[k])[0]:+.3f} RMSE={np.sqrt(((y[k]-rg[k])**2).mean()):.2f}")
+        # 10,000 draws and no early stop, matching demo.ipynb's paired_ci: these are the
+        # same paired differences the notebook prints, and at 1,500 accepted draws the
+        # two disagreed in the third decimal, which reads as a contradiction.
         rng = np.random.default_rng(0); gs = np.unique(g[k]); ds = []
-        for _ in range(4000):
+        for _ in range(10_000):
             m = np.concatenate([np.where(g[k] == q)[0] for q in rng.choice(gs, len(gs))])
-            if len(np.unique(y[k][m])) > 2:
-                ds.append(stats.pearsonr(y[k][m], rg[k][m])[0] - stats.pearsonr(y[k][m], mm[k][m])[0])
-            if len(ds) > 1500: break
+            ra = stats.pearsonr(y[k][m], rg[k][m])[0]
+            rb = stats.pearsonr(y[k][m], mm[k][m])[0]
+            if np.isfinite(ra) and np.isfinite(rb): ds.append(ra - rb)
         if ds:
             lo, hi = np.percentile(ds, [2.5, 97.5])
             d = stats.pearsonr(y[k], rg[k])[0] - stats.pearsonr(y[k], mm[k])[0]

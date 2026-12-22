@@ -71,7 +71,7 @@ rest of the notebook shows. It prints a readiness line when it is done.
 """)
 
 code(r'''
-import os, sys, json, gzip, hashlib, subprocess, time, urllib.request
+import os, sys, json, gzip, hashlib, subprocess, time, urllib.request, warnings, contextlib
 from pathlib import Path
 T0 = time.time()
 def step(msg): print(f"[{time.time()-T0:5.1f}s] {msg}", flush=True)
@@ -171,6 +171,17 @@ def scores(pred, y):
             "rmse": float(np.sqrt(np.mean((pred-y)**2))),
             "mae": float(np.mean(np.abs(pred-y)))}
 
+# A resample of a 19-row stratum can draw one complex over and over, which makes an
+# input constant: scipy warns and returns nan, and the nan is dropped below. Silence
+# that one warning so Block 0's output stays readable; nothing else is hidden.
+_CONST = tuple(c for c in (getattr(stats, "ConstantInputWarning", None),
+                           getattr(stats, "NearConstantInputWarning", None)) if c)
+@contextlib.contextmanager
+def _quiet():
+    with warnings.catch_warnings():
+        for c in _CONST: warnings.simplefilter("ignore", c)
+        yield
+
 def _draws(groups, n_boot=N_BOOT, seed=SEED):
     rng = np.random.default_rng(seed); uniq = np.unique(groups)
     where = {g: np.where(groups == g)[0] for g in uniq}
@@ -179,15 +190,17 @@ def _draws(groups, n_boot=N_BOOT, seed=SEED):
 
 def ci_pearson(pred, y, groups, **kw):
     pred, y = np.asarray(pred, float), np.asarray(y, float)
-    v = [stats.pearsonr(pred[s], y[s])[0] for s in _draws(groups, **kw)]
+    with _quiet():
+        v = [stats.pearsonr(pred[s], y[s])[0] for s in _draws(groups, **kw)]
     return tuple(np.percentile([x for x in v if np.isfinite(x)], [2.5, 97.5]))
 
 def paired_ci(a, b, y, groups, metric="pearson", **kw):
     f = stats.pearsonr if metric == "pearson" else stats.spearmanr
     a, b, y = (np.asarray(v, float) for v in (a, b, y)); d = []
-    for s in _draws(groups, **kw):
-        ra, rb = f(a[s], y[s])[0], f(b[s], y[s])[0]
-        if np.isfinite(ra) and np.isfinite(rb): d.append(ra - rb)
+    with _quiet():
+        for s in _draws(groups, **kw):
+            ra, rb = f(a[s], y[s])[0], f(b[s], y[s])[0]
+            if np.isfinite(ra) and np.isfinite(rb): d.append(ra - rb)
     lo, hi = np.percentile(d, [2.5, 97.5])
     return float(f(a, y)[0] - f(b, y)[0]), float(lo), float(hi), bool(lo > 0 or hi < 0)
 
@@ -252,7 +265,10 @@ LADDER = [("everything", joined),
 ladder_rows, forest = [], []
 for label, sub in LADDER:
     yy, gg = sub.experimental_ddg.values, sub.pdb.values
-    d, lo, hi, _ = paired_ci(sub.prediction.values, sub["mmCSM-PPI"].values, yy, gg, n_boot=4000)
+    # N_BOOT, not fewer: the first rung is the whole blind set, so it is the same paired
+    # difference Part 1 reports. At a different draw count it would print a different
+    # interval for one number, which reads as a contradiction.
+    d, lo, hi, _ = paired_ci(sub.prediction.values, sub["mmCSM-PPI"].values, yy, gg)
     # The last rung carries no verdict. Its seven complexes were not chosen as a test of
     # out-of-family transfer: they are what remained after filtering someone else's blind
     # set, five of them contributing one row each. A number that small, arrived at by

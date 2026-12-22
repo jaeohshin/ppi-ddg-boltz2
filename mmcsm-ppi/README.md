@@ -172,10 +172,15 @@ Grading the blind set by what the training set actually contained
 
 | the blind rows where… | rows scored | complexes | mmCSM-PPI | ridge | difference |
 |---|---|---|---|---|---|
-| everything | 586 of 595 | 66 | +0.702 | +0.865 | **+0.163 [+0.062, +0.352]** |
+| everything | 586 of 595 | 66 | +0.702 | +0.865 | **+0.163 [+0.061, +0.348]** |
 | the same PDB entry is in training | 516 of 525 | 49 | +0.733 | +0.875 | **+0.142 [+0.039, +0.351]** |
-| the PDB entry is new | 70 | 17 | +0.672 | +0.753 | +0.082 [−0.029, +0.322] |
+| the PDB entry is new | 70 | 17 | +0.672 | +0.753 | +0.082 [−0.024, +0.332] |
 | **the family is new** | **19** | **7** | **+0.306** | **−0.082** | −0.388 [−1.481, −0.004] |
+
+These four intervals are this script's own 10,000-draw paired bootstrap over whole
+complexes, seeded at 0 — the same estimator `demo.ipynb` uses, so the two implementations
+print the same digits. (Until 2026-12-22 this script stopped at 1,500 accepted draws and
+disagreed with the notebook in the third decimal.)
 
 Pearson, every column on the rows the ridge could score — which is what makes the
 difference column the subtraction of the two beside it. On all 595 rows mmCSM-PPI scores
