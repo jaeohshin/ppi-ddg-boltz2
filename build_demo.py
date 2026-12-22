@@ -33,14 +33,10 @@ md(r"""
 | **2. What that win is, and is not** | The blind set is split by *mutation count*, so 88% of its rows sit on complexes the training set contains. Graded by how strict the test is, the margin shrinks — and on a genuinely new protein family neither model has been shown to work. |
 | **3. What is doing the work** | A closed-form ridge on these representations matches or beats a 58.4M-parameter trained head on the same inputs and folds, and **128 of the 295,040 features carry the signal.** |
 
-**Run Block 0 before the review, not during it.** It takes a minute or two — fetching every
-input and running 10,000-resample bootstraps — and everything after it is instant, printed
-from values already in memory. Two cells are live by design: Part 4 refits the model in
-a few seconds and checks it against the committed number, and Part 5 redraws for any
-complex you name.
-
-`numpy`, `pandas`, `scipy`, `matplotlib`. Nothing else, **no GPU and no training.** The
-whole clone is 9 MB, and Block 0 fetches anything missing.
+**Run Block 0 first — a minute or two — and everything after it is instant.** Two cells
+are live by design: Part 4 refits the model in a few seconds and checks it against the
+committed number, and Part 5 redraws for any complex you name. No GPU and no training;
+the clone is 9 MB and Block 0 fetches anything missing.
 """)
 
 md(r"""
@@ -48,9 +44,8 @@ md(r"""
 
 **Run this once, before the review.** Everything after it is display only.
 
-It locates the repository, reports library versions, verifies every input file and
-downloads any that are absent, loads the data, and computes every number and interval the
-rest of the notebook shows. It prints a readiness line when it is done.
+It locates the repository, verifies and downloads every input, and computes every number
+and interval the rest of the notebook shows. It prints a readiness line when it is done.
 """)
 
 code(r'''
@@ -345,18 +340,16 @@ print(f"{len(joined)} blind-set mutations over {joined.pdb.nunique()} complexes;
 md(r"""
 ## Part 1 — Head-to-head against mmCSM-PPI
 
-mmCSM-PPI (Rodrigues, Pires & Ascher, *Nucleic Acids Research* 49:W417–W424, 2021) is the
-established predictor for multiple-point mutations. Its authors published a blind test of
-595 mutations over 68 complexes together with the predictions of their own model and of
-FoldX and Discovery Studio. **Those released predictions are what we score against, so
-nothing here is a reimplementation of anyone else's method.**
+mmCSM-PPI (Rodrigues, Pires & Ascher, *NAR* 49:W417–W424, 2021) is the established
+predictor for multiple-point mutations. Its authors published a blind test of 595
+mutations over 68 complexes together with their own model's predictions and FoldX's and
+Discovery Studio's. **Those released predictions are what we score against, so nothing
+here is a reimplementation of anyone else's method.**
 
-Our model predicts 586 of the 595 rows; the nine it misses are on six complexes for which
-no Boltz-2 features exist. Every method is scored **on those same 586 rows**. mmCSM-PPI
-reaches 0.702 on this subset against the 0.687 it scores on all 595 — scoring it on its
-full set while we take a subset would flatter us, so we do not.
-
-Labels and predictions in this part are in **kcal/mol**.
+Our model predicts 586 of the 595 rows — the nine it misses have no Boltz-2 features — and
+every method is scored on those same 586. mmCSM-PPI reaches 0.702 there against the 0.687
+it scores on all 595; taking its full set while we take a subset would flatter us. Labels
+and predictions here are in **kcal/mol**.
 """)
 
 code(r'''
@@ -376,14 +369,16 @@ print(f"  RMSE      {r_them:.3f} → {r_us:.3f} kcal/mol, a {100*(1-r_us/r_them)
 
 md(r"""
 > **On the Discovery Studio row.** Its released predictions are anti-correlated with
-> experiment as the file gives them. Negating them reproduces the published +0.390
-> exactly, so the paper's figures are computed on negated values. Which side carries the
-> sign error cannot be settled from these files, so the column is printed as released.
+> experiment as the file gives them; negating them reproduces the published +0.390
+> exactly. Which side carries the sign error cannot be settled from these files, so the
+> column is printed as released and left out of the figure.
 """)
 
 code(r'''
-fig, ax = plt.subplots(figsize=(10.5, 4.3))
-names = list(blind_table.index)[::-1]
+fig, ax = plt.subplots(figsize=(10.5, 3.6))
+# Discovery Studio stays in the table above, with its sign-error note. Plotting it here
+# only stretches the axis to -0.75 and squeezes the comparison that matters.
+names = [n for n in list(blind_table.index)[::-1] if n != "Discovery Studio"]
 for i, nm in enumerate(names):
     r = blind_table.loc[nm, "Pearson"]
     lo_, hi_ = (float(v) for v in blind_table.loc[nm, "95% CI"].strip("[]").split(","))
@@ -393,7 +388,7 @@ for i, nm in enumerate(names):
     ax.text(hi_+0.04, i, f"{r:+.3f}", va="center", ha="left", color=INK, fontsize=12,
             fontweight="bold" if is_ours else "normal")
 ax.axvline(0, color="#d8d8d8", lw=1.2, zorder=1)
-ax.set_yticks(range(len(names)), names, fontsize=11.5); ax.set_xlim(-0.75, 1.15)
+ax.set_yticks(range(len(names)), names, fontsize=11.5); ax.set_xlim(0.0, 1.15)
 ax.set_xlabel("Pearson r against experiment  (95% CI over complexes)")
 ax.set_title(f"Accuracy on mmCSM-PPI's published blind test\n{len(joined)} mutations, "
              f"{joined.pdb.nunique()} complexes, identical rows for every method", color=INK)
@@ -425,16 +420,13 @@ plt.show()
 md(r"""
 ## Part 2 — What the win is, and what it is not
 
-This is the part to read before quoting Part 1 anywhere.
+Read this before quoting Part 1 anywhere.
 
-The blind set is separated from the training set **by mutation count**: two or three point
-mutations train, four or more test. The paper calls it "a non-redundant blind test at
-mutation level", which is exactly accurate and easy to read as more than it says. At the
-level of the *complex* the two sides are not independent.
-
-Family membership below is the 99%-identity clustering in `data/families_0.99.json`;
-training membership is the `*` marking in `data/blind_complexes.txt`. Both were computed
-in Block 0 from those files, not copied from the write-up.
+The blind set is separated from training **by mutation count**: two or three point
+mutations train, four or more test. At the level of the *complex* the two sides are not
+independent. Family membership below is the 99%-identity clustering in
+`data/families_0.99.json`, computed in Block 0 from that file, not copied from the
+write-up.
 """)
 
 code(r'''
@@ -587,14 +579,13 @@ plt.show()
 md(r"""
 ### Tested directly: refit with the family held out
 
-The last row of that table has 19 rows over 7 complexes and an interval 1.5 wide, which is
-too little to conclude anything from. So the question was put directly instead of inferred
-from a subset: for each of the 34 families, refit on every training row **outside** that
-family, predict that family's blind rows, and pool the 34 held-out blocks.
+The last row above is 19 rows over 7 complexes — too little to conclude from. So the
+question was put directly: for each of the 34 families, refit on every training row
+**outside** it, predict that family's blind rows, and pool the 34 held-out blocks.
 
-One asymmetry qualifies every number below. **mmCSM-PPI's published predictions come from
-a model trained on the full training set, which contains the family being held out. Ours
-is denied it.** The comparison handicaps our model by exactly the quantity under test.
+**One asymmetry qualifies every number below.** mmCSM-PPI's published predictions come
+from a model trained on the full training set, which contains the family being held out.
+Ours is denied it.
 """)
 
 code(r'''
@@ -616,28 +607,23 @@ for metric in ("pearson", "spearman"):
 
 md(r"""
 **Undetermined, not a loss** — and undetermined in our disfavour by design. Our Pearson
-falls from 0.865 to 0.555 once the family is held out, which is the honest measure of how
-much of Part 1 was earned on complexes the model had already seen. On rank correlation the
+falls from 0.865 to 0.555 once the family is held out, the honest measure of how much of
+Part 1 was earned on complexes the model had already seen. On rank correlation the
 handicapped model is level with an mmCSM-PPI that saw the family.
 
-Neither model has been shown to transfer to a new protein family, because the data to test
-that does not exist in these files: only 7 of the 68 blind complexes are a family the
-training set never saw. A cohort built for that question is the open problem, and it is the
-same open problem for the established model.
+Neither model has been shown to transfer to a new family, because the data to test it is
+not in these files: only 7 of the 68 blind complexes are a family training never saw.
 """)
 
 # ---------------------------------------------------------------- PART 3 ---------------
 md(r"""
 ## Part 3 — What is actually doing the work
 
-The second half of the project asks a different question, on the SKEMPI cohort — 5,731
-variants, 72% of them a single substitution and the rest up to 27 at once: **is the
-trained network needed at all?**
-
-The published PreFold-dG model reads frozen Boltz-2 representations with a
-58.4M-parameter head. We replace that head with a closed-form ridge — one matrix
-factorisation per fold, no seed, no epochs, no early stopping — on the same features, the
-same cohort and the same folds, refitted from scratch under each split it is scored on.
+A different question, on the SKEMPI cohort of 5,731 variants: **is the trained network
+needed at all?** The published PreFold-dG model reads frozen Boltz-2 representations with
+a 58.4M-parameter head. We replace that head with a closed-form ridge — no seed, no
+epochs, no early stopping — on the same features, cohort and folds, refitted from scratch
+under each split.
 
 | split | how it groups | leakage |
 |---|---|---|
@@ -645,13 +631,10 @@ same cohort and the same folds, refitted from scratch under each split it is sco
 | `hom99` | ours: 99% chain identity, 127 groups | not measured |
 | `holdoutprot` | the SKEMPI curators' own `Hold_out_proteins` column, 159 groups | 0% |
 
-**The result is the difference, not the score.** A single score carries about ±0.02 of
-penalty-selection noise — three nominally identical runs chose three different penalties —
-while the paired difference does not.
-
-**Labels here are not energies.** `y` is log10(Kd mutant) − log10(Kd wild type); multiply
-by 1.364 for kcal/mol. Correlations are unaffected. Parts 1 and 2 are a different dataset,
-already in energy units.
+**The result is the difference, not the score:** a single score carries about ±0.02 of
+penalty-selection noise, the paired difference does not. And **labels here are not
+energies** — `y` is log10(Kd mutant) − log10(Kd wild type); multiply by 1.364 for
+kcal/mol. Parts 1 and 2 are a different dataset, already in energy units.
 """)
 
 code(r'''
@@ -677,16 +660,12 @@ md(r"""
 splits — the problem is the split, not one model — but the head loses twice as much.
 
 **2.** The last column is 128 features; our main column is 295,040. On both controlled
-splits the 128 do everything the 295,040 do.
+splits the 128 do everything the 295,040 do. Removing the two 147,456-wide sequence blocks
+costs 0.038 on the leaked split and nothing measurable on either controlled one: they help
+only when a close relative of the test complex sits in training, which is retrieval, not a
+model of the interaction.
 
-Removing the two 147,456-wide sequence blocks costs 0.038 on the leaked split and nothing
-measurable on either controlled one: those blocks help only when a close relative of the
-test complex sits in training, which is retrieval of a known answer rather than a model of
-the interaction.
-
-Each column is reported at **its own** penalty, because the two are different models whose
-penalty curves peak in different places, and holding one number across both would handicap
-whichever it suits less. `docs/SELECTION.md` has the curves and the rule.
+Each column is reported at its own penalty; `docs/SELECTION.md` has the rule.
 
 <details>
 <summary>What else was tried, and did not help</summary>
@@ -700,9 +679,7 @@ the representation contains — not the size of the model. `RESULTS.md` has each
 """)
 
 code(r'''
-fig, axes = plt.subplots(1, 2, figsize=(13, 4.6),
-                         gridspec_kw={"width_ratios": [1, 1.1], "wspace": 0.26})
-ax = axes[0]
+fig, ax = plt.subplots(figsize=(9, 4.2))
 for i, split in enumerate(list(PINNED)[::-1]):
     d = skempi.loc[split, "ours − head"]
     lo, hi = (float(v) for v in skempi.loc[split, "95% CI"].strip("[]").split(","))
@@ -720,28 +697,7 @@ ax.set_xlim(-0.035, 0.155)
 ax.set_xlabel("our per-structure PCC minus the trained head's")
 ax.set_title("A closed-form ridge against a 58.4M-parameter head\nsame features, same "
              "folds, refitted under each split", color=INK)
-ax.xaxis.grid(True); ax.set_axisbelow(True)
-
-ax = axes[1]
-curve = CMP["holdoutprot"]
-alphas = [p["alpha"] for p in curve["penalty_curve"]]
-pccs = [p["reader_per_structure_pcc"] for p in curve["penalty_curve"]]
-head = curve["head_ensemble"]["per_structure_pcc"]
-ax.plot(alphas, pccs, "-o", color=OURS, ms=6, mec="white", mew=1.2, label="ours, by penalty")
-ax.axhline(head, color=OTHER, lw=2.0, ls="--", label="trained head (ensemble)")
-pin = min(curve["penalty_curve"], key=lambda p: abs(p["alpha"]-PINNED["holdoutprot"]))
-ax.plot([pin["alpha"]], [pin["reader_per_structure_pcc"]], "o", ms=13, mfc="none",
-        mec=OURS, mew=2.2, zorder=4)
-ax.annotate(f"the value quoted\nα = {pin['alpha']:g}, {pin['reader_per_structure_pcc']:.4f}",
-            xy=(pin["alpha"], pin["reader_per_structure_pcc"]), xytext=(0.30, 0.30),
-            textcoords="axes fraction", fontsize=11, color=SUBTLE,
-            arrowprops=dict(arrowstyle="-", color="#c8c8c8", lw=1.2))
-ax.text(alphas[1], head-0.016, f"trained head  {head:.4f}", color=OTHER, fontsize=11.5)
-ax.set_xscale("log"); ax.set_xlabel("ridge penalty α  (log scale)")
-ax.set_ylabel("per-structure PCC")
-ax.set_title("Why the difference is the result, not the score\nholdoutprot: the top of the "
-             "curve is flat, so α selection adds noise", color=INK)
-ax.grid(True); ax.set_axisbelow(True); ax.legend(loc="lower center"); plt.show()
+ax.xaxis.grid(True); ax.set_axisbelow(True); plt.show()
 ''')
 
 # ---------------------------------------------------------------- PART 4 ---------------
@@ -751,17 +707,11 @@ md(r"""
 Everything above reads numbers computed earlier. This cell **fits the model in front of
 you** and checks that it lands on the committed value.
 
-It is honest to show, because the model is closed form: standardise each block on the
-training rows, form the kernel, solve one linear system per fold. There is no seed, no
-epoch count and no early stopping, so the same input and penalty return the same answer
-every time — which is why a live fit is a check and not a demonstration of luck.
-
-It takes five to fifteen seconds per split. It uses `prefold_probe`, the repository's own
-code, rather than a reimplementation, and `pair_block.npz` — the 128 numbers per variant
-that *are* the model's input, 2.7 MB for the entire cohort.
-
-That file ships with the repository, so this runs on a fresh clone. The predictions
-Part 5 plots came from exactly this fit.
+The model is closed form — no seed, no epochs, no early stopping — so the same input and
+penalty return the same answer every time, which is why a live fit is a check rather than
+a demonstration of luck. It runs on `prefold_probe`, the repository's own code, and on
+`pair_block.npz`: the 128 numbers per variant that *are* the model's input, 2.7 MB for the
+whole cohort, shipped with the clone.
 """)
 
 code(r'''
@@ -816,16 +766,13 @@ else:
 md(r"""
 ## Part 5 — A worked example: one complex at a time
 
-The tables above are averages over complexes. This is what a single complex looks like.
+The tables above are averages over complexes. This is what one complex looks like. Set
+`COMPLEX` to any PDB id in the cohort and re-run: the blind-set panel is in **kcal/mol**
+against mmCSM-PPI, the SKEMPI panel in label units against the trained head.
 
-Set `COMPLEX` to any PDB id in the cohort and re-run the cell. The blind-set panel is in
-**kcal/mol** and compares us against mmCSM-PPI on the same mutations; the SKEMPI panel is
-in label units and compares us against the trained head.
-
-**What this cannot do.** It cannot predict a mutation that is not in the cohort. Every
-prediction needs the Boltz-2 representation of that exact mutant complex, which means
-folding it first — hours on a GPU, and the step this project does not repeat. The cohort
-here is 5,731 SKEMPI variants and 586 blind-set mutations, all folded in advance.
+**What it cannot do** is predict a mutation outside the cohort. Every prediction needs the
+Boltz-2 representation of that exact mutant complex — hours on a GPU, and the step this
+project does not repeat.
 """)
 
 code(r'''
@@ -953,30 +900,28 @@ md(r"""
 
 **The claim that holds.** On mmCSM-PPI's own published protocol, scored on identical rows
 against the predictions its authors released, our model improves Pearson by +0.163,
-95% CI [+0.06, +0.35], and cuts RMSE by 30%, from 2.04 to 1.44 kcal/mol. The protocol was
-built by the authors of the established method to measure exactly this, and the interval
-clears zero.
+95% CI [+0.06, +0.35], and cuts RMSE from 2.04 to 1.44 kcal/mol.
 
-**The claim that does not.** That the model generalises to a new protein. Refitted with
-the family held out it falls to 0.555 Pearson, and on the handful of blind complexes whose
-family is genuinely new, both models fail. This is not a defect peculiar to our model; it
-is the state of the field, and the cohort needed to measure it does not yet exist.
+**The claim that does not.** That it generalises to a new protein. Refitted with the family
+held out it falls to 0.555, and where the family is genuinely new neither model predicts
+anything. That is the state of the field rather than a defect of this model: the cohort
+needed to settle it does not exist.
 
 **The result that may matter most.** 128 of the 295,040 features carry the signal, and a
 closed-form ridge on them is not beaten by a 58.4M-parameter trained head on the same
-inputs — now in three separate cohorts. The accuracy comes from the Boltz-2
-representation, not from the network that reads it. A survey of this literature turned up
-no paper reporting a linear baseline as a control, which is why the point is worth making.
+inputs — in three separate cohorts. The accuracy comes from the Boltz-2 representation,
+not from the network that reads it, and a survey of this literature turned up no paper
+reporting a linear baseline as a control.
 
-None of this is a flaw in one paper. The PreFold-dG authors were careful by the standards
-of this literature — they excluded nine HER2-homologous entries by Smith-Waterman before
-their external test, which other work on the same test set does not do.
+None of this is a flaw in one paper: the PreFold-dG authors were careful by the standards
+of this literature.
 
-### Reproducing what Block 0 loads
+<details>
+<summary>Rebuilding the inputs, and scoring your own predictor</summary>
 
-Part 4 refits the 128-feature model from `pair_block.npz` in seconds. Rebuilding that
-cache, and refitting the full 295,040-feature reader, needs the 6.8 GB pickles from the
-authors' release at [zenodo.org/records/20236663](https://zenodo.org/records/20236663):
+`pair_block.npz` ships with the clone. Rebuilding it, and refitting the full
+295,040-feature reader, needs the 6.8 GB pickles from the authors' release at
+[zenodo.org/records/20236663](https://zenodo.org/records/20236663):
 
 ```bash
 pip install -e .
@@ -985,27 +930,20 @@ python reproduce.py --pickles <dir> --split holdoutprot --verify-digest
 python compare.py   --pickles <dir> --split holdoutprot
 ```
 
-To score any other predictor against mmCSM-PPI on these same rows, no features needed —
-hand the harness a CSV of `pdb, mutations, prediction`:
+To score any other predictor against mmCSM-PPI on these same rows, hand the harness a CSV
+of `pdb, mutations, prediction` — no features needed:
 
 ```bash
 cd mmcsm-ppi
 python compare.py --release data/release --predictions mine.csv --name "my model"
 ```
 
-### Where the full record is
+</details>
 
-| | |
-|---|---|
-| `README.md` | the finding, in brief |
-| `RESULTS.md` | every experiment in the order it was run, including the ones withdrawn |
-| `docs/FAMILY_SPLIT.md` | the similarity-controlled comparison in full |
-| `docs/PAIR_BLOCK.md` | inside the 128 features: four directions are enough |
-| `docs/SELECTION.md` | how the penalty is chosen, and the two things that are not settled |
-| `docs/PROVENANCE.md` | which files every number is fitted on, with hashes |
-| `VERIFICATION.md` | what is checked before a number here is believed |
-| `reader_predictions/` | our per-variant predictions, and the penalty each reproduces |
-| `mmcsm-ppi/README.md` | the benchmark harness, its two traps, and what it does not claim |
+**The full record:** `README.md` the finding in brief; `RESULTS.md` every experiment in the
+order it was run, including the ones withdrawn; `docs/` the splits, the 128 features and
+how the penalty is chosen; `VERIFICATION.md` what is checked before a number here is
+believed; `mmcsm-ppi/README.md` the benchmark harness.
 """)
 
 # Colab renders a leading #@title as a form: the cell shows the title and nothing else
@@ -1020,7 +958,7 @@ TITLES = [
     ('Part 2 — figure', 'form'),
     ('Part 2 — refit with the family held out', 'form'),
     ('Part 3 — the three-split table', 'form'),
-    ('Part 3 — figures', 'form'),
+    ('Part 3 — figure', 'form'),
     ('Part 4 — fit the model now  (code left visible on purpose)', 'both'),
     ('Part 5 — one complex at a time: set COMPLEX and re-run', 'both'),
     ('Part 5 — every complex the metric averages', 'form'),
