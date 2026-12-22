@@ -161,6 +161,52 @@ Higher on all five HER2 folds, but the published value is inside the interval: a
 not a win. Two asymmetries favour the reader and should be stated — it never sees HER2,
 while the published protocol selects a stopping epoch on it.
 
+### 3.3a What the HER2 label actually is (12-22)
+
+Asked whether every number here comes from SKEMPI, and the answer traced back through the
+upstream code. It does not: the HER2 row above is the one external dataset. What that row
+measures was not obvious, and is recorded here because the pickle stores an absolute
+affinity while the task is a difference.
+
+**Provenance.** The labels are `data/HER2_binders.csv` in the PreFold-dG tree, which is
+GearBind's file — public at
+[`DeepGraphLearning/GearBind`](https://github.com/DeepGraphLearning/GearBind/blob/main/data/HER2_binders.csv)
+under Apache-2.0, 40,327 bytes, 419 rows. The copy here is byte-identical except for one
+line: a wild-type row `1.94,,0,0.0,1n8z.pdb,HL,A` inserted as line 2, giving 420. The 419
+is therefore GearBind's set exactly. Every row is `1n8z` — trastuzumab Fab (chains H, L)
+against HER2 (chain A) — with 1 to 13 substitutions in HCDR3, positions H105-H117, and
+KD from 0.56 to 2,523.90 nM. The Boltz features are `processed_data/her2.pkl`
+(465,350,272 bytes) from the same Zenodo record as the SKEMPI pickles.
+
+**The label is a ΔΔG, in SKEMPI's own unit.** Three steps, none of them local to
+this repository:
+
+| step | file | what it does |
+|---|---|---|
+| store | `process_data.ipynb` | `labels = log10(1e9 * KD[nM])` — absolute, and the same form as SKEMPI's `log10(1e9 * Affinity_mut_normalized)` / `Affinity_wt_parsed` |
+| pair | `src/dataset.py`, `load_dataset('her2')` | row 0, the added wild type, is held out as WT; rows 1-419 are the mutants, each paired to it |
+| subtract | `main.py`, train and eval alike | `ddg_y = mut_y - wt_y` |
+
+So the target is `log10(1e9*KD_mut) - log10(1e9*KD_wt) = log10(KD_mut / KD_wt)`: the 1e9
+cancels and what is left is the SKEMPI label to the letter. Multiply by 1.364 for
+kcal/mol. **The HER2 row of 3.3 is therefore a ΔΔG result, not the absolute-ΔG
+task of §3.4**, and the wild-type row GearBind does not ship is load-bearing rather than
+decorative.
+
+**One inherited inconsistency, measured and harmless.** GearBind's own `ddG` column is
+`0.5925 * ln(KD / 1.90)` — residual at most 3.5e-4 over all 419 rows, so their reference
+wild type is 1.90 nM, against the 1.94 nM of the row PreFold-dG added. That is a constant
+0.0123 kcal/mol on every row: Pearson and Spearman are unchanged, and no HER2 RMSE or MAE
+is quoted anywhere here. Incidentally `0.5925 * ln(10) = 1.3643`, so GearBind and SKEMPI
+carry the same RT behind the 1.364 factor.
+
+**What was verified, and what was not.** The chain above is PreFold-dG's code, read
+directly. The run that produced 0.546 is *not* in this repository — nothing here loads
+`her2.pkl` or `HER2_binders.csv` — so the exact script was not re-read. It cannot differ
+on this point, though: `her2.pkl` carries no label but the absolute log10 Kd, and the only
+wild type available is that first row, so any fit from the pickles alone forms the same
+difference.
+
 ### 3.3b Pooled correlation, measured because a table asked for it (12-22)
 
 Everything above macro-averages inside complexes. The published rows we are set beside
