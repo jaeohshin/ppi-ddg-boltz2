@@ -16,3 +16,8 @@ reader_*.json
 # pair_block_local.npz IS tracked too, for the same reason: it is the other arm of the
 # measurement in docs/LOCAL_FEATURES.md, and nothing can recheck that without it.
 join_map_*.json
+
+# PyMOL working files for figures/make_1brs_interface.py: the PDB entry is a
+# download and the .pse is a 0.5 MB binary; the script remakes both.
+figures/_pdb/
+figures/*.pse

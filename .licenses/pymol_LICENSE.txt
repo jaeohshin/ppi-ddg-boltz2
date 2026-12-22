@@ -1,0 +1,15 @@
+PyMOL license notification
+==========================
+
+Notified to the user on: 2026-12-22 (session local date)
+
+Notice shown:
+  "This figure is rendered with PyMOL. PyMOL is developed by Schrodinger, LLC.
+   Open-source PyMOL is distributed under its own terms; the commercial PyMOL
+   product is licensed separately. Please check the license terms that apply to
+   your use at https://www.pymol.org/ before redistributing this figure or the
+   session file."
+
+Rendering used here: pymol-open-source-whl, installed on demand by `uv run`,
+headless via OSMesa (PYOPENGL_PLATFORM=osmesa). No commercial PyMOL licence
+key was used and none is bundled in this repository.
