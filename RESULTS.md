@@ -161,6 +161,36 @@ Higher on all five HER2 folds, but the published value is inside the interval: a
 not a win. Two asymmetries favour the reader and should be stated — it never sees HER2,
 while the published protocol selects a stopping epoch on it.
 
+### 3.3b Pooled correlation, measured because a table asked for it (12-22)
+
+Everything above macro-averages inside complexes. The published rows we are set beside
+also print a correlation pooled over all test mutations, and a comparison table that
+leaves our cell empty reads as though the figure were missing rather than unmeasured.
+So it was measured, on `rdenet`, from the same out-of-fold fit (`overall_pcc.py`,
+`overall_pcc_rdenet.json`):
+
+| | per-structure | pooled over all 5,731 |
+|---|---|---|
+| alpha 31.6, the penalty this repository quotes | 0.6031 | **0.7076** |
+| alpha 1, the grid argmax | 0.6264 | **0.7455** |
+| PreFold-dG, printed | 0.6109 | 0.7500 |
+| PreFold-dG, clean-room here (§3.3) | 0.622 | 0.744 |
+
+The run reproduces all thirteen recorded per-structure values on the curve to four
+decimals, so the pooled column comes from the same fit as the headline.
+
+Two things follow. The pooled figure is the higher of the two everywhere on the grid,
+by about 0.12 at the argmax: pooling mixes the spread between complexes into the
+correlation, which is why the macro-average is the headline here and in the papers
+(PreFold-dG: *"macro-average per-structure PCC and SRCC ... consistently to prior
+studies"*). And on both metrics this model and PreFold-dG's are not distinguishable on
+this split; the margin this project has over a published tool is on the mmCSM-PPI blind
+set, not here.
+
+Not a confidence interval: the two rows are two penalties on one grid, a sensitivity
+band. The grid argmax is not quoted as the result for `rdenet` — see
+[`docs/DEMO.md`](docs/DEMO.md) on why alpha 31.6 is the conservative quote.
+
 ### 3.4 The absolute ΔG task comes free
 
 The paper's Table 4 task — predict mutant and wild-type ΔG separately and subtract — is

@@ -269,6 +269,7 @@ elsewhere:
 | `prefold_probe/splits.py` | fold assignments |
 | `prefold_probe/spec.py` | what the model is and which measurement settled each choice |
 | `reproduce.py` | fit on the released pickles and print the penalty curve |
+| `overall_pcc.py` | the same fit, reporting the pooled correlation beside the per-structure one |
 | `block_ablation.py` | refit on block subsets; which of the three blocks generalises |
 | `pair_block.py` | extract the 128-wide pair block once (2.6 MiB) and score it on all four splits |
 | `pair_block_dimensions.py` | how many of the 128 carry the signal, with the ranking recomputed per fold |

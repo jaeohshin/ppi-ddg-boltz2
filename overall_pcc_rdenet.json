@@ -1,0 +1,99 @@
+{
+ "split": "rdenet",
+ "n_variants": 5731,
+ "n_structures": 333,
+ "min_group": 10,
+ "curve": [
+  {
+   "alpha": 0.001,
+   "per_structure_pcc": 0.5225063794426702,
+   "n_scored": 116,
+   "pooled_pcc": 0.6105938559142594,
+   "pooled_pcc_min_group": 0.5949443648766414
+  },
+  {
+   "alpha": 0.0031622776601683794,
+   "per_structure_pcc": 0.5470184757939529,
+   "n_scored": 116,
+   "pooled_pcc": 0.6456065358705891,
+   "pooled_pcc_min_group": 0.6300035731645375
+  },
+  {
+   "alpha": 0.01,
+   "per_structure_pcc": 0.5708391074502176,
+   "n_scored": 116,
+   "pooled_pcc": 0.6788689468930997,
+   "pooled_pcc_min_group": 0.6661361713886391
+  },
+  {
+   "alpha": 0.03162277660168379,
+   "per_structure_pcc": 0.5901848462655962,
+   "n_scored": 116,
+   "pooled_pcc": 0.7086915960336524,
+   "pooled_pcc_min_group": 0.7011960308506214
+  },
+  {
+   "alpha": 0.1,
+   "per_structure_pcc": 0.6110812069201895,
+   "n_scored": 116,
+   "pooled_pcc": 0.7308530387635654,
+   "pooled_pcc_min_group": 0.727183225877001
+  },
+  {
+   "alpha": 0.31622776601683794,
+   "per_structure_pcc": 0.6244427442146643,
+   "n_scored": 116,
+   "pooled_pcc": 0.742461252688828,
+   "pooled_pcc_min_group": 0.7394288284672978
+  },
+  {
+   "alpha": 1.0,
+   "per_structure_pcc": 0.6263619795932464,
+   "n_scored": 116,
+   "pooled_pcc": 0.7454788002598758,
+   "pooled_pcc_min_group": 0.7423403532754462
+  },
+  {
+   "alpha": 3.1622776601683795,
+   "per_structure_pcc": 0.6222132352675189,
+   "n_scored": 116,
+   "pooled_pcc": 0.7421877608421191,
+   "pooled_pcc_min_group": 0.7406423364877216
+  },
+  {
+   "alpha": 10.0,
+   "per_structure_pcc": 0.614051192366959,
+   "n_scored": 116,
+   "pooled_pcc": 0.730483541739481,
+   "pooled_pcc_min_group": 0.7320581276507544
+  },
+  {
+   "alpha": 31.622776601683793,
+   "per_structure_pcc": 0.6030909833079872,
+   "n_scored": 116,
+   "pooled_pcc": 0.7076293507705245,
+   "pooled_pcc_min_group": 0.711813870387043
+  },
+  {
+   "alpha": 100.0,
+   "per_structure_pcc": 0.5926206199410211,
+   "n_scored": 116,
+   "pooled_pcc": 0.6747222807737961,
+   "pooled_pcc_min_group": 0.6808270914679253
+  },
+  {
+   "alpha": 316.2277660168379,
+   "per_structure_pcc": 0.5864742095637666,
+   "n_scored": 116,
+   "pooled_pcc": 0.6329430766674763,
+   "pooled_pcc_min_group": 0.6427379923162396
+  },
+  {
+   "alpha": 1000.0,
+   "per_structure_pcc": 0.5818827440145203,
+   "n_scored": 116,
+   "pooled_pcc": 0.5877198802809726,
+   "pooled_pcc_min_group": 0.6030902362905396
+  }
+ ]
+}
