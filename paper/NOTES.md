@@ -14,9 +14,10 @@ Introduction과 Discussion은 비워 두었고, Methods·Results·표·그림·�
 | `fig1_method.py` … `fig4_external.py` | 그림 생성 스크립트 |
 | `figstyle.py` | 공통 스타일과 `fit_width()` |
 | `figures/*.pdf` | 생성된 그림 |
-| `verify_numbers.py` | 레포에서 재현 가능한 원고 숫자 102개를 재계산하고 대조 |
+| `verify_numbers.py` | 원고와 README의 숫자 179개를 재계산하고 대조 |
 | `verified_numbers.json` | 위 스크립트의 출력 |
-| `build.sh` | 숫자 검증 → 그림 재생성 → 컴파일 |
+| `verify_figures.py` | **그림이 실제로 그린 좌표** 100개를 artist에서 되읽어 대조 |
+| `build.sh` | 숫자 검증 → 그림 재생성 → 좌표 검증 → 컴파일 |
 | `oup-authoring-template.cls`, `oup-abbrvnat.bst` | OUP 공식 템플릿 (CTAN, 2026) |
 
 빌드: `./build.sh` (TeX 없으면 `TEX=` 로 지정). `build/`는 `.gitignore` 대상이라
@@ -148,16 +149,37 @@ clean) — 다만 로컬 git 히스토리로 충분합니다.
 | 라벨 5,471/5,471 WT, 99.3% mutant | 2026-10-06 `label_identity.py` | ✓ 정확히 일치 |
 | cosine 0.95 (저자 대비) / 0.92 (자체 두 run) | 2026-10-09 | ✓ 둘 다 wz 기준으로 맞음 |
 
-### 2d. 아직 남은 검증
+### 2d. 그림 좌표 검증 — `verify_figures.py` ★
 
-1차와 2차를 돌린 뒤 남은 것은 두 가지뿐입니다.
+`verify_numbers.py`는 표와 산문을 봅니다. 이건 **기하**를 봅니다. 그림 스크립트를 import한
+뒤 matplotlib **artist에서 좌표를 되읽어** 같은 JSON과 대조합니다. 현재 **100/100 일치**.
 
-- **그림 안에 그려진 좌표.** 캡션과 표의 수치는 전부 검증됐고 그림 스크립트도 같은 JSON을
-  읽지만, **막대 길이와 점 위치 자체를 픽셀 단위로 대조하지는 않았습니다.** `fig2b`의
-  "thick where the interval excludes zero"가 7개인지는 `clear` 칸으로 간접 확인됐습니다.
-- **인용문의 나머지 주장.** 56%·0%·PPIformer 분할·Luo 서지는 1차 출처로 확인했습니다.
-  PreFold-dG(`park2026prefolddg`)에서 인용한 프로토콜 문장들은 `docs/PUBLISHED_FIGURES.md`에
-  §번호와 함께 **verbatim으로 보관**돼 있어 추가 확인이 쉽습니다.
+```bash
+cd paper && python3 verify_figures.py
+```
+
+무엇을 보는가:
+
+| 패널 | 되읽는 것 |
+|---|---|
+| fig2a | 점 6개의 x좌표 = JSON의 reader/head 값, 덤벨 선이 정확히 그 둘을 잇는지, 인쇄된 라벨이 자기 점과 같은지, 누출 거터 문구 |
+| fig2b | 곡선이 **13개 (α, δ) 쌍 그대로**인지, 굵은 구간이 `interval_excludes_zero`인 penalty를 **정확히** 덮는지, rdenet에는 굵은 선이 없는지 |
+| fig3a | **막대 15개의 높이** = 각 arm의 best score (`axvspan` 하이라이트는 폭으로 걸러냄) |
+| fig3b | 점 = paired delta, 수염 = `[lo, hi]` 정확히, 인쇄된 ±0.000, 색이 "0을 벗어나는가"와 일치하는지 |
+| fig4a | **scatter 586점 전부**가 (measured, predicted)인지, 인쇄된 r·RMSE가 그려진 점들의 값인지, 점선이 y=x인지 |
+| fig4b | 사다리 5행의 점 10개, 각 선이 자기 두 점을 잇는지, y축 소제목의 행 수(586/516/70/19) |
+
+`fig1`은 측정값이 하나도 없는 모식도라 대상이 아닙니다 — 캡션에도 그렇게 적혀 있습니다.
+
+**음성 테스트 통과.** `wz` 막대를 0.004만큼 밀어 보니 세 split 모두에서 잡히고
+exit 1로 빌드가 섰습니다.
+
+### 2d-1. 남은 검증 하나
+
+- **인용문의 나머지 주장.** 56%·0%·PPIformer 분할·Luo 서지는 1차 출처로 확인했습니다
+  (§2b-1). PreFold-dG(`park2026prefolddg`)에서 인용한 프로토콜 문장들은
+  `docs/PUBLISHED_FIGURES.md`에 §번호와 함께 **verbatim으로 보관**돼 있어 추가 확인이
+  쉽습니다. 다만 원문과 한 번 더 대조하지는 않았습니다.
 
 ### 2e. 재실행이 필요하면 — 막혀 있지 않습니다
 
