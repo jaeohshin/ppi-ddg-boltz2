@@ -86,11 +86,28 @@ sequence mismatches by alignment and ours did not.
 %% ===========================================================================
 \section{The block normalisation}
 
-Fitting the concatenated $295{,}040$ features under one shared ridge penalty scores about
-$0.53$ per-structure PCC; dividing each block's Gram matrix by the block's width recovers
-$0.59$--$0.62$. The $0.049$ difference is the cost of the single shared penalty itself: a
-control that added a deliberately weak fourth block did not reproduce it, which withdrew
-an earlier explanation in terms of strong blocks overwhelming weak ones.
+Fitting the concatenated $295{,}040$ features under one shared ridge penalty costs most of
+what the method gains. Both arms below come from the same cohort of $5{,}436$ variants in
+$112$ complexes under the \textit{rdenet} split, scored out of fold, with the penalty chosen
+by nested group $5$-fold inside each training split:
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+representations & one shared penalty & width-normalised \\
+\midrule
+re-extracted here & $0.530$ & $0.589$ \\
+released by the authors & $0.559$ & $0.607$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The penalty selected for the shared arm was $3\times10^{4}$ to $10^{5}$, interior
+to the grid, so the gap is not an artefact of where the grid ends. A separate paired
+comparison on the same split puts the cost of the shared penalty at $0.049$ per-structure PCC
+($95\%$ CI $0.004$ to $0.095$). A control that added a deliberately weak fourth block did not
+reproduce that cost, which withdrew an earlier explanation in terms of strong blocks
+overwhelming weak ones.
 
 A frozen-head branch ablation ranks the blocks in the same order as the refits of the
 main text: removing $w_{z}$ costs $0.082$--$0.087$, $w_{s}$ costs $0.046$ and $w_{si}$

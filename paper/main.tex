@@ -38,11 +38,11 @@
 What a trained network reads from co-folding representations:
 a closed-form baseline for protein--protein $\Delta\Delta G$}
 
-\author[1,$\ast$]{Author One}
+\author[1,$\ast$]{Jaeoh Shin}
 \author[1]{Author Two}
 
-\address[1]{\orgdiv{Department}, \orgname{Institution},
-            \orgaddress{\street{Street}, \postcode{Postcode}, \country{Country}}}
+\address[1]{\orgdiv{Department}, \orgname{Korea Institute for Advanced Study},
+            \orgaddress{\street{Street}, \postcode{02455}, \country{South Korea}}}
 
 \corresp[$\ast$]{Corresponding author. \href{mailto:name@example.org}{name@example.org}}
 
@@ -137,9 +137,9 @@ $\hat{y} = K_{\ast}(K + \alpha I)^{-1} y$. One eigendecomposition of $K$ serves 
 penalty grid, so the $13$ penalties $\alpha \in \{10^{-3},\dots,10^{3}\}$ cost one solve.
 There is no gradient descent, no random seed and no GPU.
 
-Fitting the same concatenation under a single shared penalty instead scores about $0.53$
-per-structure PCC; the width normalisation of Eq.~\ref{eq:kernel} recovers $0.59$--$0.62$
-(Supplementary Section~S2).
+Fitting the same concatenation under a single shared penalty instead scores $0.53$--$0.56$
+per-structure PCC; the width normalisation of Eq.~\ref{eq:kernel} recovers $0.59$--$0.61$ on
+the same rows (Supplementary Section~S2).
 
 \subsection{Splits}
 Four partitions of the cohort are used, differing only in what is held together.

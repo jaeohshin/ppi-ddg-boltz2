@@ -40,22 +40,70 @@ PDF는 커밋되지 않습니다.
 `pairblock_bootstrap.json`, `mmcsm-ppi/data/` 에서 **스크립트가 직접 계산**합니다.
 제가 모든 그림 숫자를 레포에서 재계산해 `RESULTS.md`·`README.md`와 대조했고 전부 일치했습니다.
 
-**그러나 다음은 작업 레포(`jaeohshin/prefold-dg-mechanism`)의 기록에서 옮겨 적은 것이고,
-이 레포의 커밋된 아티팩트만으로는 다시 계산할 수 없습니다.** 원본 피클(6.8 GB)이 필요합니다.
+**다음은 작업 레포(`/data/work/PreFold`, 원격 `jaeohshin/prefold-dg-mechanism`)의 실험
+기록에서 옮겨 적은 것이고, 이 레포의 커밋된 아티팩트만으로는 다시 계산할 수 없습니다.**
 
 | 숫자 | 어디에 쓰였나 |
 |---|---|
-| 공유 페널티 하나로 묶었을 때 ≈ 0.53, 폭 정규화로 0.59–0.62 (차이 0.049) | 본문 Methods, SI S2 |
+| 공유 페널티 0.53–0.56 / 폭 정규화 0.59–0.61 (차이 0.049) | 본문 Methods, SI S2 |
 | frozen-head branch ablation (`wz` −0.082/−0.087, `ws` −0.046, `wsi` −0.025) | SI S2 |
 | 재현 표 (SKEMPI 0.622/0.597/0.744/0.798, HER2 0.546) | 본문 Reproduction, SI S1 |
 | feature 추출 갭 추적 (0.492 → 0.451 → cosine 0.95 등) | SI S1 |
 | 페널티 선택 표 5행 | SI S3 |
 | LOFO 표와 weight sweep | SI S5 |
 
-**이건 결정이 필요합니다.** 심사자가 "0.53은 어떻게 나온 수치냐"고 물으면 답이 있어야 합니다.
-선택지는 (a) 투고 전에 원본 피클로 재실행해 JSON을 커밋, (b) SI에 "작업 레포 실험 기록,
-`docs/EXPERIMENTS.md`의 해당 항목" 식으로 출처를 명시. 지금은 둘 다 안 되어 있습니다.
-0.53은 Figure 1과 방법의 핵심 주장이라 (a)를 권합니다.
+### 2a. 0.53의 출처 — 찾았습니다 ★
+
+재계산하려다 멈췄습니다. 기록이 있습니다. **작업 레포의 작업 트리에는 없고, git 히스토리
+안에만 있습니다** (커밋 `23fb061`에서 `docs/EXPERIMENTS.md`가 축약되면서 빠졌습니다).
+따라서 `git show`로 꺼내야 합니다:
+
+```bash
+cd /data/work/PreFold
+git show 414dbaa:docs/EXPERIMENTS.md            # 2026-10-07 (b)와 (c) 항목
+git show 1b43bce:analysis/reproduction_gap/results/head_vs_ridge_equivalence.log
+git show 1b43bce:analysis/reproduction_gap/results/block_weighted_linear_reader.log
+```
+
+한 번의 실행, 같은 코호트(**rdenet split, 5,436 variants, 112 complexes**, out-of-fold,
+페널티는 training split 안에서 nested group 5-fold로 선택):
+
+| representations | 공유 페널티 하나 (`exact_all3`) | 폭 정규화 (`equal_weights`) |
+|---|---|---|
+| 우리가 재추출 (`own_tpl`) | **0.5304** | **0.5894** |
+| 저자 릴리스 (`author`) | **0.5588** | **0.6067** |
+
+- 선택된 α는 공유 페널티 쪽이 **3e4–1e5로 그리드 내부**입니다. 그리드 끝에 걸려서 나온
+  낮은 점수가 아닙니다 — 제가 재계산하려던 이유가 바로 이 의심이었는데, 기록이 이미
+  답하고 있었습니다.
+- `0.049`는 **또 다른 실험**입니다: 2026-10-07 (i) `block_fusion.py`의
+  `boltz 0.6153` vs `concat_single 0.5658`, paired CI [0.004, 0.095].
+  2026-10-08 (b)가 "약한 블록이 강한 블록을 잡아먹는다"는 해석을 철회했습니다.
+
+**원고를 고쳤습니다.** 이전 문장은 `own_tpl`의 0.53과 저자 피클 코호트의 0.622를 짝지어서
+서로 다른 feature set을 섞고 있었습니다. 지금은 양쪽 다 **같은 행에서 잰 짝**으로 적고
+(본문 0.53–0.56 → 0.59–0.61), SI S2에 위 2×2 표와 코호트를 명시했습니다.
+
+**남은 흠 하나.** 기록의 코호트는 5,436/112 (head와 맞춘 부분집합)이고 이 논문의 코호트는
+5,731/116입니다. SI가 코호트를 밝혀 적었으므로 모순은 없습니다. 논문 전체를 한 코호트로
+통일하고 싶으시면 재실행이 필요한데, 그건 선택 사항입니다.
+
+### 2b. 재실행이 필요하면 — 막혀 있지 않습니다
+
+- **피클은 이미 로컬에 있고 해시 검증까지 끝났습니다.**
+  `/data/work/PreFold/processed_data/skempi_{mut,wt}.pkl`의 SHA-256이
+  `docs/PROVENANCE.md`에 고정된 값과 정확히 일치합니다. 다운로드 불필요.
+- 이건 **저자의 Zenodo 릴리스**(record 20236663)이지 우리가 추출한 게 아닙니다.
+  우리 추출본은 `prefold-dg-mechanism/processed_data/`에 따로 있고
+  (`scaled_v1_r10_tplfull`이 저자와 맞춘 것), PROVENANCE.md가 둘을 섞지 말라고 경고합니다.
+- 시간: 쉬는 머신에서 **약 20분** (`block_ablation.py` docstring의 "split당 5분"과 일치).
+  부하가 걸린 상태에서는 실측 8시간까지 늘어납니다. RAM 약 25 GB.
+- **그리드를 반드시 넓히세요.** `reader.py::_block_gram()`이 마지막에 `G /= p`를 하므로,
+  공유 페널티는 `Σ_b p_b · G_b` (같은 Gram, 가중치만 다름)입니다. 고윳값이 약 147,456배
+  커지므로 최적 α가 표준 13점 그리드(상한 1e3) 위로 벗어납니다. `10^-3…10^9` 정도에
+  argmax 내부성 검사를 붙여야 합니다 — `pair_block.py`가 128폭 arm에 쓰는 패턴 그대로.
+  (제가 `block_ablation.py`에 `shared` arm을 넣어 봤다가 되돌렸습니다. 필요하면 다시
+  만드시되 이 그리드 문제를 기억하세요.)
 
 ## 3. 레퍼런스 — 확인한 것과 못 한 것
 
