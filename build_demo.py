@@ -317,6 +317,16 @@ if bad_h or bad_r: print("  DIGEST MISMATCH:", bad_h + bad_r)
 step(f"verified {len(HEAD)}/{n_h} head files and {len(READER)}/{n_r} of ours against SHA256SUMS")
 READER_META = json.load(open(ROOT / "reader_predictions/METADATA.json"))
 
+# The head column everywhere below is the three seeds AVERAGED and scored once -- the
+# convention the published table reports. Part 5 compares against this same ensemble, so
+# a per-complex count there cannot disagree with the headline in Part 3.
+def head_ensemble_frame(split, seeds=(42, 1337, 2024)):
+    parts = [HEAD[f"head_{split}_seed{s}"].set_index("mut_id") for s in seeds]
+    out = parts[0][["pdb", "fold", "true_ddg"]].copy()
+    out["pred_ddg"] = np.mean([p.loc[out.index, "pred_ddg"].to_numpy() for p in parts], axis=0)
+    return out.reset_index()
+HEAD_ENS = {s: head_ensemble_frame(s) for s in ("rdenet", "hom99", "holdoutprot")}
+
 MIN_GROUP = 10                                   # prefold_probe/evaluate.py
 def per_complex_r(df):
     out = {}
@@ -835,7 +845,7 @@ COMPLEX = "3SGB"
 SPLIT   = "holdoutprot"
 
 sk = READER[f"reader_{SPLIT}"]
-hd = HEAD[f"head_{SPLIT}_seed42"]
+hd = HEAD_ENS[SPLIT]                             # the 3-seed ensemble, as in Part 3
 print(f"SKEMPI complexes with the most variants:  "
       f"{', '.join(sk.pdb.value_counts().head(8).index)}")
 print(f"blind-set complexes:                      "
@@ -923,13 +933,13 @@ plt.show()
 code(r'''
 # How the headline metric is built: one correlation per complex, then averaged.
 per_us   = per_complex_r(READER[f"reader_{SPLIT}"])
-per_head = per_complex_r(HEAD[f"head_{SPLIT}_seed42"])
+per_head = per_complex_r(HEAD_ENS[SPLIT])
 shared   = sorted(set(per_us) & set(per_head))
 print(f"{len(shared)} complexes carry at least {MIN_GROUP} variants and are scored.")
 print(f"  ours        mean within-complex r = {np.mean([per_us[p] for p in shared]):.4f}")
-print(f"  trained head (seed 42)            = {np.mean([per_head[p] for p in shared]):.4f}")
+print(f"  trained head (3-seed ensemble)     = {np.mean([per_head[p] for p in shared]):.4f}")
 print(f"  committed for this split: ours {READER_META[SPLIT]['per_structure_pcc']:.4f}, "
-      f"head seed 42 {CMP[SPLIT]['head_per_seed_pcc']['42']:.4f}")
+      f"head {CMP[SPLIT]['head_ensemble']['per_structure_pcc']:.4f}")
 
 order = sorted(shared, key=lambda p: per_us[p])
 fig, ax = plt.subplots(figsize=(13, 4.6))

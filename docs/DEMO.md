@@ -106,6 +106,14 @@ Use `head_ensemble`. Print `head_per_seed_pcc` alongside it if there is room, be
 distinction is invisible in a single figure. `head_predictions/README.md` has the full
 table.
 
+This holds for the per-complex views in Part 5 as well, which is easy to get wrong: they
+once read `head_holdoutprot_seed42` while Part 3 headlined the ensemble, and a reviewer
+comparing the two would have found the same comparison reported two ways. On one seed the
+reader wins 75 of 116 complexes with a median within-complex r of 0.644 against 0.551; on
+the ensemble it is 72 of 116, 0.644 against 0.580, and 3SGB is 0.741 against 0.628 rather
+than 0.653. Only the second set can be put beside the 0.5759 / 0.5235 of Part 3. The
+notebook now builds `HEAD_ENS` once in Block 0 and every head comparison reads it.
+
 ### 4. Per-structure PCC does not exist on small subsets
 
 The metric macro-averages over complexes with **at least ten variants** (`MIN_GROUP = 10`
