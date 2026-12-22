@@ -40,7 +40,7 @@ PSE = HERE / "1brs_interface.pse"
 # introduce a third colour scheme.  Asp39 is the only warm thing on the slide.
 BARNASE = "0x5b7fa6"
 BARSTAR = "0x6cae9d"
-PARTNER = "0x8d99a8"   # the three barnase side chains Asp39 is buried against
+PARTNER = "0x33414f"   # the three barnase side chains Asp39 is buried against
 HOTSPOT = "0xe0431f"   # barstar Asp39
 
 if not PDB.exists():
@@ -77,7 +77,7 @@ cmd.select("partners", "chain A and resi 83+87+102 and not (name C+N+O)")
 assert cmd.count_atoms("hot") == 5 and cmd.count_atoms("partners") == 23
 cmd.show("sticks", "partners")
 cmd.color(PARTNER, "partners")
-cmd.set("stick_radius", 0.22, "partners")
+cmd.set("stick_radius", 0.27, "partners")
 # Spheres, not sticks: the hot spot has to survive projection onto a screen at
 # the back of a room.
 cmd.show("spheres", "hot")
