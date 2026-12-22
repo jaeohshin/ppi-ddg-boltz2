@@ -286,7 +286,12 @@ for split, alpha in PINNED.items():
                  "ours − head": pt["delta"], "95% CI": f"[{lo:+.4f}, {hi:+.4f}]",
                  "": "clears zero" if pt["interval_excludes_zero"] else "spans zero",
                  "pair block (128 feat.)": pair_block[split]["best"]["per_structure_pcc"],
-                 "α": pt["alpha"]})
+                 # Two penalties, because the two columns are two different models and
+                 # each is reported at its own. Printing one alpha beside both invites the
+                 # reader to check the pair block at the main column's alpha and find a
+                 # different number -- on holdoutprot, 0.5363 rather than 0.5759.
+                 "α ours": pt["alpha"],
+                 "α pair block": pair_block[split]["best"]["alpha"]})
 skempi = pd.DataFrame(rows).set_index("split")
 
 # ---------------------------------------------------------------- 7. predictions -------
@@ -652,7 +657,7 @@ print(f"Per-structure Pearson: a correlation inside each complex, averaged over 
 print(skempi.to_string(formatters={
     "ours (295,040 feat.)": lambda v: f"{v:+.4f}", "head (58.4M param.)": lambda v: f"{v:+.4f}",
     "ours − head": lambda v: f"{v:+.4f}", "pair block (128 feat.)": lambda v: f"{v:+.4f}",
-    "α": lambda v: f"{v:g}"}))
+    "α ours": lambda v: f"{v:g}", "α pair block": lambda v: f"{v:g}"}))
 print("\nThe head's three seeds, scored individually:")
 for s in PINNED:
     per = ", ".join(f"seed {k}: {v:.4f}" for k, v in CMP[s]["head_per_seed_pcc"].items())
@@ -668,7 +673,16 @@ md(r"""
 splits — the problem is the split, not one model — but the head loses twice as much.
 
 **2.** The last column is 128 features; our main column is 295,040. On both controlled
-splits the 128 do everything the 295,040 do. Removing the two 147,456-wide sequence blocks
+splits the 128 do everything the 295,040 do.
+
+Each of those two columns is reported at **its own** penalty, which is why the table
+prints two. They are different models and their penalty curves peak in different places —
+α 100 and 562 for the 128, α 31.6 and 10 for the 295,040 — so holding one number across
+both would handicap whichever model it suits less. Checking the 128 at the main column's
+penalty gives 0.5765 on `hom99` and 0.5363 on `holdoutprot`, and that second figure is
+not a fair reading of it. On `hom99` and `holdoutprot` the penalty quoted for the main
+column is also its own best; on `rdenet` it is deliberately not, as the note below the
+table explains. Removing the two 147,456-wide sequence blocks
 costs 0.038 on the leaked split and nothing measurable on either controlled one: those
 blocks help only when a close relative of the test complex sits in training, which is
 retrieval of a known answer rather than a model of the interaction.
