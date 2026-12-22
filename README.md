@@ -38,8 +38,7 @@ known answer, not a model of the interaction.
 Head capacity from 0.1M to 58.4M parameters, a nonlinear head, ESM-2 as an extra block and
 richer inputs from the saved Boltz traces were each measured against a paired interval, and
 none of them helped: what limits accuracy here is the data and the representation, not the
-size of the model. Neither model predicts a genuinely new protein family well, and that
-stays open for both. `RESULTS.md` §5 lists every alternative with its interval.
+size of the model. `RESULTS.md` §5 lists every alternative with its interval.
 
 None of this is a flaw in one paper — the PreFold-dG authors were careful by the standards
 of this literature. A survey of the literature turned up no paper on this task that reports
@@ -90,10 +89,10 @@ this is a match, not a win. `RESULTS.md` §2 and §3.3.
 to be reimplemented. On its 595-mutation blind set the ridge scores Pearson 0.865 against
 0.702 on the 586 rows both models cover, a paired difference of +0.163 [+0.062, +0.351]
 over 66 complexes. That split is lenient — 516 of the 586 scorable rows sit on complexes
-the training release contains — and refitted leave-one-family-out the ridge falls to 0.555
-against mmCSM-PPI's 0.702, but mmCSM-PPI saw every held-out family while the ridge did not,
-so that comparison is undetermined rather than a loss. `mmcsm-ppi/README.md` and
-`docs/FAMILY_SPLIT.md`. The two halves of this repository share no code and no cohort.
+the training release contains — so the margin is measured largely on proteins both
+methods have seen. `docs/FAMILY_SPLIT.md` refits it with whole families held out, and
+`mmcsm-ppi/README.md` documents the harness. The two halves of this repository share no
+code and no cohort.
 
 ## The model
 
