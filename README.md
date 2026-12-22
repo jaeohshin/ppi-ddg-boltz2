@@ -68,6 +68,7 @@ This README is an overview. It is not the primary record of anything below.
 | `docs/PROVENANCE.md` | which files every number is fitted on, with hashes, and what may be added to the cohort |
 | `docs/PUBLISHED_FIGURES.md` | the published figures quoted beside ours, their tables, their protocols, and what is not comparable |
 | `figures/make_blind_scatter.py` | the blind set drawn as measured against predicted, for showing the data before the correlation |
+| `figures/make_1brs_interface.py` | barnase-barstar, PDB 1BRS, rendered with PyMOL: the complex behind 75 of our test rows, with barstar Asp39 at the interface |
 | [head_predictions/README.md](head_predictions/README.md) | the head's out-of-fold predictions, why they are committed, and the aggregation the Results table uses |
 | `reproduction/` | refitting on our own Boltz-2 inference instead of the authors' pickles, and what that test does and does not license |
 | `mmcsm-ppi/` | a separate, self-contained harness scoring any predictor against mmCSM-PPI, FoldX, Discovery Studio and ZEMu on the same rows |
