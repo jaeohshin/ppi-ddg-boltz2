@@ -62,13 +62,19 @@ keep = np.asarray(keep)
 wz_local = np.stack(wz_local).astype(np.float32)
 log(f"covered {len(keep)} of {len(a_mut)} rows; dropped {dict(why)}")
 
+import os
 out = str(HERE / "pair_block_local.npz")
 np.savez_compressed(out, wz=wz_local, y=a_y[keep], pdbs=a_pdbs[keep],
                     mut_ids=a_mut[keep], variant=np.asarray(VARIANT))
-np.savez_compressed("/tmp/claude-1000/s/510634090655/scratchpad/pair_block_authors_sub.npz",
-                    wz=a_wz[keep], y=a_y[keep], pdbs=a_pdbs[keep], mut_ids=a_mut[keep])
-import os
 log(f"wrote {out}  {os.path.getsize(out)/2**20:.1f} MiB")
+
+# The authors' arm restricted to these same rows, so the two can be scored without a
+# row-set difference entering. Not committed: it is a subset of pair_block.npz, which is.
+if os.environ.get("WRITE_AUTHOR_SUBSET"):
+    sub = str(HERE / "pair_block_authors_sub.npz")
+    np.savez_compressed(sub, wz=a_wz[keep], y=a_y[keep], pdbs=a_pdbs[keep],
+                        mut_ids=a_mut[keep])
+    log(f"wrote {sub}")
 
 # how close are the two producers on this block, row for row?
 cos = (np.sum(wz_local * a_wz[keep], axis=1) /

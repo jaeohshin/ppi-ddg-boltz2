@@ -314,7 +314,7 @@ interval clears zero.
 
 ## Two traps in the released files
 
-Both cost an afternoon here; `tests/test_data.py` pins them.
+Both cost an afternoon here; `tests_mmcsm/test_data.py` pins them.
 
 1. **`train_set` has an unquoted mutation list.** A triple-mutant row has one more field
    than a double-mutant row, so the columns must be read from the right.
