@@ -106,9 +106,12 @@ co-folding models, data leakage, kernel ridge regression}
 \section{Materials and methods}\label{sec:methods}
 
 \subsection{Data}
-The labelled cohort is the SKEMPI 2.0 set \citep{jankauskaite2019skempi} as released by
-\citet{park2026prefolddg}: $5{,}731$ variants over $333$ complexes, with the label
-$y=\log_{10}(K_{d}^{\mathrm{mut}}/K_{d}^{\mathrm{wt}})$. Multiplying by $1.364$ converts
+The labelled cohort is the SKEMPI 2.0 set \citep{jankauskaite2019skempi} as curated and
+released by \citet{park2026prefolddg}, with the label
+$y=\log_{10}(K_{d}^{\mathrm{mut}}/K_{d}^{\mathrm{wt}})$. Their paper reports $5{,}817$
+entries over $334$ complexes; their training code drops the one complex that their fold
+file does not assign (1KBH, $86$ variants), leaving the $5{,}731$ variants over $333$
+complexes used here and by the head they publish. Multiplying by $1.364$ converts
 to kcal\,mol$^{-1}$; correlations are unaffected and are reported on the native label.
 
 The external benchmark is the blind set of mmCSM-PPI \citep{rodrigues2021mmcsmppi},
@@ -167,8 +170,9 @@ paired bootstraps that resample whole complexes, $10{,}000$ draws, seed $0$; an 
 is called clear of zero when it excludes it.
 
 \subsection{Baselines}
-The trained head is the published $58.4$M-parameter network \citep{park2026prefolddg},
-refitted from scratch under each split from three seeds ($42$, $1337$, $2024$); the
+The trained head is the network released with \citet{park2026prefolddg} --- $58.4$M
+parameters, counted here from that checkpoint rather than quoted, as the paper reports no
+parameter count --- refitted from scratch under each split from three seeds ($42$, $1337$, $2024$); the
 quoted score is of the three-seed ensemble prediction. On the external set the baselines
 are mmCSM-PPI \citep{rodrigues2021mmcsmppi} and FoldX \citep{schymkowitz2005foldx}, in
 both cases the predictions shipped in the mmCSM-PPI release.

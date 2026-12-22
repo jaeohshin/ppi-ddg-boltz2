@@ -5,7 +5,7 @@ reference solver in the working repository (`prefold-dg-mechanism`,
 `analysis/reproduction_gap/`), which was written independently and checked itself against
 a primal LSQR solve.
 
-Full penalty curve, `rdenet`, 5,731 variants over 334 structures, 116 scored:
+Full penalty curve, `rdenet`, 5,731 variants over 333 structures, 116 scored:
 
 | alpha | per-structure PCC | reference |
 |---|---|---|

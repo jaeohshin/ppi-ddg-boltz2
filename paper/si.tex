@@ -284,9 +284,11 @@ an MLP.
 %% ===========================================================================
 \section{The HER2 external test}
 
-The $419$-variant HER2 set used as an external test by the published method is the file
-distributed with GearBind \citep{cai2024gearbind}; every row is 1N8Z, trastuzumab Fab
-against HER2, with $1$ to $13$ substitutions in HCDR3. The stored label is an absolute
+The HER2 set used as an external test by the published method is the file distributed with
+GearBind \citep{cai2024gearbind}; every row is 1N8Z, trastuzumab Fab against HER2, with
+$1$ to $13$ substitutions in HCDR3. That file carries $419$ mutant rows, which is the
+number scored here; \citet{park2026prefolddg} describe the same dataset as $417$
+mutations, and the two printed values are therefore on row counts that differ by two. The stored label is an absolute
 affinity, $\log_{10}(10^{9}K_{d})$, and the task target is formed in the training code as
 the difference between a mutant row and a wild-type row held out for the purpose, so the
 quantity evaluated is $\log_{10}(K_{d}^{\mathrm{mut}}/K_{d}^{\mathrm{wt}})$ --- the SKEMPI

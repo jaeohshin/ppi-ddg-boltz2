@@ -26,7 +26,38 @@ already quoted in §3.4 is that ΔG-task figure, not the ΔΔG one.
 scheme that partitions data such that all mutations belonging to the same PDB entry fall
 into the same fold."* and *"We compared PreFold-dG with existing methods under this
 protocol in Table 2 and Table S3."* So this row and our `rdenet` row are the same split
-rule, and §4.2's note that `rdenet` leaks 56% applies to both.
+rule.
+
+The 56% leakage of that rule is **not** from this paper — it has no §4.2 (its Section 4 is
+the Conclusion, with no subsections) and prints no leakage figure anywhere. The 56% is
+Bushuiev et al., arXiv:2404.10457, §3.1: *"iDist identifies 0% leakage compared to 56%
+leakage with a PPI code-based split (Luo et al., 2023)"*. Since this row and our `rdenet`
+row use that same Luo split, the figure applies to both. Checked against both full texts
+on 2026-12-22.
+
+**Cohort size, verbatim (§2.3):** *"After filtering and calibration, the final dataset
+contains 5817 entries across 334 unique complexes."* The 5,731 / 333 quoted throughout
+this repository is that set minus 1KBH (86 variants), which `rdenet.csv` assigns no fold
+and `main.py`'s `train_folds` therefore drops — so it is what the published head was
+trained on, not what the paper reports.
+
+**No parameter count is printed.** The 58.4M quoted here is ours, counted from the
+released checkpoint. The paper gives training configuration in Table S2 and states no
+figure in the main text.
+
+**HER2 set size, verbatim (§2.2):** *"This dataset contains 417 mutations on antibody
+variants targeting HER2, all derived from the 1N8Z complex."* GearBind's distributed file
+carries 419 mutant rows, which is what §3.3 scores; the two counts differ by two and the
+cause is not stated in either paper.
+
+**On the PPIformer split, this paper's §3.1.2 is loose:** *"Bushuiev et al. (2024)
+introduced a similarity-aware split that clusters complexes by interface structural
+similarity with five held-out proteins for validation."* PPIformer's own text
+(arXiv:2310.18515) says instead: *"we divide SKEMPI v2.0 into 3 cross-validation folds
+based on the Hold_out_proteins feature, as originally proposed by the dataset authors."*
+The interface-similarity work in that paper is the deduplication of the unlabelled PPIRef
+data, not the SKEMPI fold assignment. Our manuscript follows PPIformer's own description,
+so do not "correct" it back to PreFold-dG's phrasing.
 
 **Per-structure definition, verbatim (§3.1):** *"we additionally report macro-average
 per-structure PCC and SRCC, computed within each PDB group with at least 10 data points,

@@ -61,7 +61,7 @@ seed 0, early stop 없음)로 계산해야 재현됩니다. `mmcsm_bench.score.p
 4,000 draws여서 가장 작은 층(19행/7복합체)의 하한이 0.013 움직입니다. 스크립트 안에
 그 이유를 주석으로 적어 뒀습니다.
 
-### 2b. 찾아서 고친 오류 14건 ★
+### 2b. 찾아서 고친 오류 18건 ★
 
 **1차(표·산술):**
 
@@ -174,12 +174,39 @@ cd paper && python3 verify_figures.py
 **음성 테스트 통과.** `wz` 막대를 0.004만큼 밀어 보니 세 split 모두에서 잡히고
 exit 1로 빌드가 섰습니다.
 
-### 2d-1. 남은 검증 하나
+### 2d-1. PreFold-dG 원문 대조 — 오류 15~18 ★
 
-- **인용문의 나머지 주장.** 56%·0%·PPIformer 분할·Luo 서지는 1차 출처로 확인했습니다
-  (§2b-1). PreFold-dG(`park2026prefolddg`)에서 인용한 프로토콜 문장들은
-  `docs/PUBLISHED_FIGURES.md`에 §번호와 함께 **verbatim으로 보관**돼 있어 추가 확인이
-  쉽습니다. 다만 원문과 한 번 더 대조하지는 않았습니다.
+PMC(PMC13501319, doi `10.1093/bioinformatics/btag489`)에서 **전문을 받아** 대조했습니다.
+
+**정확히 일치한 것:**
+
+| 우리가 인용한 것 | 원문 |
+|---|---|
+| Table 2 PreFold-dG 행 0.6109 / 0.5732 / 0.7500 / 0.7901, RMSE 1.6023 | 다섯 개 전부 일치 |
+| Table 4 ΔΔG 0.611 / 0.573 / 0.750 RMSE 1.602, ΔG RMSE 1.719 / overall PCC 0.711 | 일치 |
+| §3.1.1 분할 규칙 verbatim 두 문장 | **한 글자도 다르지 않음** |
+| §3.1 per-structure 정의 verbatim ("at least 10 data points") | **한 글자도 다르지 않음** |
+| "nine HER2-containing PDB entries (Table S4)" | 일치, per-fold 값은 Table S5·S6 |
+| 정오표 *Bioinformatics* 42(12) btag850 | PMC 기록으로 확인 |
+
+**고친 오류:**
+
+| # | 무엇이 틀렸나 | 어디 | 고친 값 |
+|---|---|---|---|
+| 15 | 56%를 **PreFold-dG §4.2** 출처로 적어 둠 — **그런 절이 없습니다**(§4는 Conclusion, 하위절 없음). 이 논문은 누출 수치를 아예 인쇄하지 않습니다 | `docs/PUBLISHED_FIGURES.md` | Bushuiev 외 §3.1로 출처 정정 + verbatim 인용 |
+| 16 | "the SKEMPI 2.0 set **as released by** Park 외: 5,731 / 333" — 논문이 보고하는 것은 **5,817 / 334**(§2.3 verbatim) | 본문 Methods | 5,817/334를 적고, 5,731/333은 1KBH(86변이)를 fold 파일이 할당하지 않아 **그들의 학습 코드가 떨어뜨린 뒤** 남은 수라고 명시 |
+| 17 | "the **published** 58.4M-parameter network \citep{park2026prefolddg}" — 논문은 **파라미터 수를 인쇄하지 않습니다**. 58.4M은 **우리가 체크포인트에서 센 값** | 본문 Baselines | "counted here from that checkpoint rather than quoted, as the paper reports no parameter count" |
+| 18 | HER2를 419행으로 적었는데 논문 §2.2는 **"contains 417 mutations"** | SI S8 | 두 수가 2만큼 다르다는 것을 명시(419는 GearBind 배포 파일 그대로) |
+
+`VERIFICATION.md`의 "5,731 variants over **334** structures"도 아티팩트(333)에 맞춰 고쳤습니다.
+
+**되돌리지 마세요 (오류 13 관련).** PreFold-dG §3.1.2는 PPIformer 분할을
+*"clusters complexes by interface structural similarity"*라고 **느슨하게** 적고 있습니다.
+우리의 옛 "similarity-aware split" 표현이 여기서 왔습니다. 그러나 PPIformer **본인 논문**은
+*"we divide SKEMPI v2.0 into 3 cross-validation folds based on the `Hold_out_proteins`
+feature"*라고 씁니다. interface similarity 작업은 **라벨 없는 PPIRef 데이터의 중복 제거**
+쪽이지 SKEMPI fold가 아닙니다. 원고는 1차 출처(PPIformer)를 따릅니다 —
+`docs/PUBLISHED_FIGURES.md`에도 적어 뒀습니다.
 
 ### 2e. 재실행이 필요하면 — 막혀 있지 않습니다
 
