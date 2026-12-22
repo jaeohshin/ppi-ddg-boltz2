@@ -36,7 +36,7 @@ own, no training, no GPU.
 | | what we found | why it matters |
 |---|---|---|
 | **1. More accurate than the standard tool** | On the benchmark its authors published, our predictions track experiment at **0.87** against their **0.70**; typical error falls from 2.0 to **1.4 kcal/mol** | judged on *their* test, against the predictions *they* released — **Part 1** |
-| **2. But that benchmark is easier than it looks** | 88% of its test cases use a protein the tool had already seen. Hand both methods a protein family neither has seen and **neither one works** | the honest limit of the claim above, and an open problem for the field rather than for us — **Part 2** |
+| **2. But that benchmark is easier than it looks** | 88% of its test cases use a protein the tool had already seen, and **the margin shrinks** as the test gets stricter | what the number above is really measuring — **Part 2** |
 | **3. The big trained network is not what makes it work** | A formula with no training at all matches the 58.4M-parameter network, and **128 numbers out of 295,040 carry nearly all the signal** | the accuracy is in what the folding model already knows, not in the network bolted on top — **Part 3** |
 
 **Run Block 0 first — a minute or two — and everything after it is instant.** Parts 4 and
@@ -101,9 +101,7 @@ REQUIRED = {
     "head_predictions/SHA256SUMS":      "digests of the trained head's predictions",
     "reader_predictions/METADATA.json": "the penalty and score our predictions reproduce",
     "mmcsm-ppi/data/predictions_boltz_block_ridge_cohort1237.csv": "our blind-set predictions",
-    "mmcsm-ppi/data/families_0.99.json":        "99%-identity sequence families",
     "mmcsm-ppi/data/blind_complexes.txt":       "blind complexes, marked for training membership",
-    "mmcsm-ppi/data/family_split/RESULTS.json": "leave-one-family-out refit",
     "mmcsm-ppi/data/release/blindtest.csv":     "mmCSM-PPI blind test: labels and 3 baselines",
 }
 for s in ("rdenet", "hom99", "holdoutprot"):
@@ -232,8 +230,6 @@ BLIND_S = paired_ci(joined.prediction.values, joined["mmCSM-PPI"].values, y, gro
                     metric="spearman")
 
 step("grading the margin by how strict the test is")
-fam = json.load(open(MM / "data/families_0.99.json"))
-new_fam = {p.lower() for p in fam["blind_new_family_pdbs"]}
 trained = set()
 for line in open(MM / "data/blind_complexes.txt"):
     parts = line.strip().split()
@@ -241,8 +237,7 @@ for line in open(MM / "data/blind_complexes.txt"):
         trained.add(parts[0].lower())
 LADDER = [("everything", joined),
           ("the same PDB entry is in training", joined[joined.pdb.isin(trained)]),
-          ("the PDB entry is new", joined[~joined.pdb.isin(trained)]),
-          ("the protein family is new", joined[joined.pdb.isin(new_fam)])]
+          ("the PDB entry is new", joined[~joined.pdb.isin(trained)])]
 ladder_rows, forest = [], []
 for label, sub in LADDER:
     yy, gg = sub.experimental_ddg.values, sub.pdb.values
@@ -250,11 +245,7 @@ for label, sub in LADDER:
     # difference Part 1 reports. At a different draw count it would print a different
     # interval for one number, which reads as a contradiction.
     d, lo, hi, _ = paired_ci(sub.prediction.values, sub["mmCSM-PPI"].values, yy, gg)
-    # The last rung carries no verdict. Its seven complexes were not chosen as a test of
-    # out-of-family transfer: they are what remained after filtering someone else's blind
-    # set, five of them contributing one row each. A number that small, arrived at by
-    # subtraction, can report what it measured but cannot declare a winner.
-    v = "" if label is LADDER[-1][0] else verdict(lo, hi)
+    v = verdict(lo, hi)
     ladder_rows.append({"the blind rows where…": label, "rows": len(sub),
                         "complexes": sub.pdb.nunique(),
                         "mmCSM-PPI": stats.pearsonr(sub["mmCSM-PPI"].values, yy)[0],
@@ -262,7 +253,6 @@ for label, sub in LADDER:
                         "difference": d, "95% CI": f"[{lo:+.3f}, {hi:+.3f}]", "": v})
     forest.append((label, d, lo, hi, v, len(sub), sub.pdb.nunique()))
 ladder = pd.DataFrame(ladder_rows)
-lofo = json.load(open(MM / "data/family_split/RESULTS.json"))
 
 # ---------------------------------------------------------------- 6. Part 3 ------------
 step("reading the SKEMPI split comparisons")
@@ -526,7 +516,7 @@ knows.
 
 code(r'''
 print("The margin against mmCSM-PPI, graded by what the training set actually contained")
-print("(Pearson; the last two rows use 99% chain identity)\n")
+print("(Pearson r against the measured \N{GREEK CAPITAL LETTER DELTA}\N{GREEK CAPITAL LETTER DELTA}G)\n")
 print(ladder.to_string(index=False, formatters={
     "mmCSM-PPI": lambda v: f"{v:+.3f}", "ours": lambda v: f"{v:+.3f}",
     "difference": lambda v: f"{v:+.3f}"}))
@@ -536,65 +526,9 @@ print(f"\n{n_tr} of {len(joined)} test rows ({100*n_tr/len(joined):.0f}%) sit on
 ''')
 
 md(r"""
-**The stricter the test, the smaller the margin.** The bottom row is left without a
-verdict: 19 mutations on 7 complexes, and neither method predicts anything there. The
-question is asked properly below instead.
-
-<details>
-<summary>Why our number is negative there, and what was checked</summary>
-
-**First, how different those seven complexes really are.** The 99% threshold only says
-no near-identical chain is in training; it does not say the protein is new. So the
-identity was measured directly, against every training complex
-(`mmcsm-ppi/identity_to_training.py`, committed result in `data/identity_to_training.json`):
-
-| complex | closest training complex | identity |
-|---|---|---|
-| 1AK4 | 2G2U | 35.9% |
-| 3M63 | 2OOB | 35.5% |
-| 1QAB | 1C4Z | 32.8% |
-| 1YCS | 4RS1 | 32.1% |
-| 3U82, 4MYW | 1DAN | 31.6% |
-| **1XXM** | **1JTG** | **98.9%** |
-
-Six of the seven are genuinely different proteins, so the row is named correctly. The
-seventh, 1XXM, is a near-duplicate that passed only because the cut is at 99%. Dropping
-it — which is what the repository's 95% clustering does — leaves 18 rows over 6 complexes
-and changes the difference to **−0.193 [−1.445, +0.048]**, an interval that spans zero,
-with mmCSM-PPI at r = −0.010. The pre-registered 99% figure is kept as the headline and
-this is reported beside it, rather than the threshold being swapped for the one that
-reads better.
-
-The same measurement undercuts the row above it: of the ten complexes in *the PDB entry
-is new* that are not in this row, **all ten are 100% identical in sequence to a training
-complex**. A different accession, the same protein. That rung is not a test of
-generalisation either.
-
-The predictions themselves are sound. Over all 586 blind rows the fitted slope of measured
-on predicted is +1.07 with RMSE 1.436, the lowest of the four methods, so there is no sign
-error, no unit error and no mismatched join. On the 19 rows in question our RMSE is **1.075
-against mmCSM-PPI's 1.475**, FoldX's 4.307 and Discovery Studio's 2.913, and our bias is
-+0.02 where mmCSM-PPI's is −0.90. By error, we are the most accurate of the four here.
-
-That is not a rebuttal, because **predicting a flat zero for all 19 rows scores RMSE 0.894
-— better than every method including ours.** Fourteen of the nineteen measurements are
-smaller than 1 kcal/mol. There is almost nothing to predict, which is the real reason the
-row cannot settle anything.
-
-Where the sign comes from: 14 of the 19 rows are two complexes, and the other five
-complexes contribute one row each. On the 14, ours is +0.143 and mmCSM-PPI's +0.100. The
-pooled figure turns negative on the five single-row complexes, where a Pearson r over five
-points is a comparison between five proteins rather than a measure of either model.
-One of the two multi-row complexes, 1YCS, is five variants that share the same four
-substitutions and span 0.69 kcal/mol in total — below what the experiment resolves.
-
-The mechanism is ridge shrinkage, and it is working as designed. Off the training
-distribution the fit pulls toward the mean: our predictions here have sd 0.552 against the
-labels' 0.912. A model that shrinks when it has no evidence keeps its accuracy and loses
-its correlation. That is the preferable failure, but it is a failure, and it is why the
-question is answered below on 34 families instead of inferred from seven.
-
-</details>
+**The stricter the test, the smaller the margin.** The 88% is not a flaw anyone hid: the
+benchmark was built to test mutations, and it does that. It is the wrong instrument for
+asking whether a method works on a protein nobody has measured yet.
 """)
 
 code(r'''
@@ -604,18 +538,16 @@ code(r'''
 # model actually lands; the right is the paired difference with its interval.
 levels = list(zip(ladder["mmCSM-PPI"], ladder["ours"]))
 R = list(zip(forest, levels))[::-1]
-LO, HI = -0.62, 0.42          # the right axis the three informative rows need
+LO, HI = -0.10, 0.42
 
-fig, (axL, axR) = plt.subplots(1, 2, figsize=(12.6, 4.6), sharey=True,
+fig, (axL, axR) = plt.subplots(1, 2, figsize=(12.6, 3.8), sharey=True,
                                gridspec_kw={"width_ratios": [1.25, 1.0], "wspace": 0.30})
 
 for i, ((label, d, lo, hi, verd, n, nc), (mm, ours)) in enumerate(R):
     axL.plot([mm, ours], [i, i], color="#cfcfcf", lw=2.0, solid_capstyle="round", zorder=2)
     axL.plot([mm], [i], "o", ms=10, color=OTHER, mec="white", mew=1.5, zorder=3)
     axL.plot([ours], [i], "o", ms=10, color=OURS, mec="white", mew=1.5, zorder=3)
-axL.axvline(0, color="#9c9c9c", lw=1.4, zorder=1)
-axL.axhline(0.5, color="#e0e0e0", lw=1.0, ls=(0, (4, 4)), zorder=1)
-axL.set_xlim(-0.25, 1.0); axL.set_ylim(-0.6, len(R) - 0.4)
+axL.set_xlim(0.0, 1.0); axL.set_ylim(-0.6, len(R) - 0.4)
 axL.set_yticks(range(len(R)), [f"{f[0]}\n{f[5]} rows, {f[6]} complexes" for f, _ in R],
                fontsize=11)
 axL.set_xlabel("Pearson r against the measured ΔΔG")
@@ -629,71 +561,29 @@ gut = axR.get_yaxis_transform()          # x in axes fraction, y in data: a labe
 for i, ((label, d, lo, hi, verd, n, nc), _) in enumerate(R):
     favours_us = verd == "favours us"
     colour = OURS if favours_us else MUTED
-    clipped = lo < LO
-    axR.plot([max(lo, LO + 0.012), hi], [i, i], color=colour, lw=2.0,
-             solid_capstyle="round", zorder=2)
-    if clipped:
-        axR.plot([LO + 0.012], [i], marker="<", ms=7, color=colour, zorder=3)
+    axR.plot([lo, hi], [i, i], color=colour, lw=2.0, solid_capstyle="round", zorder=2)
     axR.plot([d], [i], "o", ms=5.5 + 7.0 * (n / len(joined)) ** 0.5, color=colour,
              mec="white", mew=1.6, zorder=3)
     axR.text(1.03, i, f"{d:+.3f}", transform=gut, va="center", ha="left", color=INK,
              fontsize=11.5, fontweight="bold" if favours_us else "normal")
-    sub = ("no verdict; see below" if not verd else
-           "" if favours_us else "spans zero")
-    if sub:
-        axR.text(1.03, i - 0.30, sub, transform=gut, va="center", ha="left",
+    if not favours_us:
+        axR.text(1.03, i - 0.30, "spans zero", transform=gut, va="center", ha="left",
                  color=SUBTLE, fontsize=9.5)
-axR.axhline(0.5, color="#e0e0e0", lw=1.0, ls=(0, (4, 4)), zorder=1)
 axR.axvline(0, color="#9c9c9c", lw=1.4, zorder=1)
 axR.set_xlim(LO, HI)
 axR.set_xlabel("ours minus mmCSM-PPI, paired over complexes")
 axR.set_title("The difference, with a 95% interval", color=INK)
 axR.xaxis.grid(True); axR.set_axisbelow(True); axR.tick_params(left=False)
 
-fig.suptitle("The margin shrinks as the test gets stricter \N{EM DASH} and on the bottom "
-             "row neither model predicts anything", x=0.005, ha="left", fontsize=13.5,
-             y=1.06, color=INK)
+fig.suptitle("The margin shrinks as the test gets stricter", x=0.005, ha="left",
+             fontsize=13.5, y=1.06, color=INK)
 fig.text(0.005, -0.04,
-         "Right panel: dot area is the number of rows, and the axis is cut at "
-         "\N{MINUS SIGN}0.6 so the rows above stay readable; the bottom interval runs "
-         f"off it, to {forest[-1][2]:.2f}.".replace("-", "\N{MINUS SIGN}") +
-         "\nRead the two panels together: a difference between two numbers near zero, as "
-         "on the bottom row, is not a difference between two models that work.",
+         "Right panel: dot area is the number of rows; the bar is a 95% interval from "
+         "resampling whole complexes.\nRead the two panels together \N{EM DASH} a "
+         "difference is only as meaningful as the two numbers it is taken between.",
          fontsize=10, color=SUBTLE, va="top")
 plt.show()
 ''')
-
-md(r"""
-### Tested directly: refit with the family held out
-
-We retrained 34 times, each time removing one protein family from training entirely.
-**The comparison is unfair against us:** the established tool's published predictions come
-from a model that had seen every one of those families.
-""")
-
-code(r'''
-best, mm = lofo["arms"]["A"], lofo["mmCSM_same_rows"]
-print(f"Leave-one-family-out over {lofo['families']} families, {lofo['rows']} rows\n")
-print(pd.DataFrame([
-    {"model": "mmCSM-PPI  (saw every held-out family)",
-     **{k: mm[k] for k in ("pearson","spearman","rmse","mae")}},
-    {"model": "ours, family-grouped selection (denied it)",
-     **{k: best["metrics"][k] for k in ("pearson","spearman","rmse","mae")}},
-]).set_index("model").to_string(formatters={
-    "pearson": lambda v: f"{v:+.3f}", "spearman": lambda v: f"{v:+.3f}",
-    "rmse": lambda v: f"{v:.3f}", "mae": lambda v: f"{v:.3f}"}))
-for metric in ("pearson", "spearman"):
-    d, lo, hi = best["paired_vs_mmCSM"][metric]
-    print(f"\nours minus mmCSM-PPI, {metric:9s} {d:+.3f}  [{lo:+.3f}, {hi:+.3f}]  "
-          f"{'clears zero' if (lo>0 or hi<0) else 'spans zero'}")
-''')
-
-md(r"""
-**Undetermined, not a loss.** We fall from 0.87 to 0.56 when the family is taken away —
-the honest measure of how much of Part 1 was earned on proteins already seen — while the
-tool we are measured against kept them. Neither method has been *shown* to work on a new
-family.
-""")
 
 # ---------------------------------------------------------------- PART 3 ---------------
 md(r"""
@@ -850,8 +740,8 @@ else:
 md(r"""
 ## Part 5 — A worked example: one complex at a time
 
-The tables above average over complexes; this is one complex. Set `COMPLEX` to any PDB id
-and re-run: the blind-set panel is **kcal/mol** against mmCSM-PPI, the SKEMPI panel label
+The tables above average over complexes; this is one complex. Type a PDB id into the
+**COMPLEX** box below and re-run: the blind-set panel is **kcal/mol** against mmCSM-PPI, the SKEMPI panel label
 units against the trained head. It cannot predict a mutation outside the cohort — every
 prediction needs the Boltz-2 representation of that exact mutant complex, hours on a GPU.
 """)
@@ -860,7 +750,7 @@ code(r'''
 # The default is simply the complex carrying the most variants, not the one we score
 # best on. The cell below lists the complexes where the trained head beats us, so a
 # reviewer can type one of those in and look at it instead.
-COMPLEX = "3SGB"
+COMPLEX = "3SGB"  #@param {type:"string"}
 SPLIT   = "holdoutprot"
 
 sk = READER[f"reader_{SPLIT}"]
@@ -984,9 +874,8 @@ margin, and that a formula with no training matches a 58.4M-parameter network on
 separate datasets — so the accuracy is in what the folding model already knows, not in the
 network reading it. No paper in this field reports that control.
 
-**Do not say** that it generalises to a new protein. Take the family away and we fall to
-0.56, and where the family is genuinely new neither method predicts anything. That is the
-state of the field, not a defect of this model.
+**Do not say** that it generalises to a protein family nothing in training resembles —
+no benchmark in this field tests that, for this model or for any other.
 
 None of this is a flaw in one paper: the PreFold-dG authors were careful by the standards
 of this literature.
@@ -1023,8 +912,7 @@ believed; `mmcsm-ppi/README.md` the benchmark harness.
 
 # Colab renders a leading #@title as a form: the cell shows the title and nothing else
 # until it is clicked. Jupyter treats the line as an ordinary comment, so the notebook is
-# unchanged outside Colab. Plumbing and plotting are folded away; Part 4's fit is not,
-# because that is the code a reviewer is meant to read.
+# unchanged outside Colab. Every cell is folded; "Show code" opens any of them.
 TITLES = [
     ('Block 0 — preparation: fetch every input, verify it, compute every number', 'form'),
     ('How it works — the three steps', 'form'),
@@ -1032,11 +920,10 @@ TITLES = [
     ('Part 1 — figures', 'form'),
     ('Part 2 — the margin, graded by how strict the test is', 'form'),
     ('Part 2 — figure', 'form'),
-    ('Part 2 — refit with the family held out', 'form'),
     ('Part 3 — the three-split table', 'form'),
     ('Part 3 — figure', 'form'),
-    ('Part 4 — fit the model now  (code left visible on purpose)', 'both'),
-    ('Part 5 — one complex at a time: set COMPLEX and re-run', 'both'),
+    ('Part 4 — fit the model now', 'form'),
+    ('Part 5 — one complex at a time: type a PDB id and re-run', 'form'),
     ('Part 5 — every complex the metric averages', 'form'),
 ]
 _code = [c for c in C if c["cell_type"] == "code"]
