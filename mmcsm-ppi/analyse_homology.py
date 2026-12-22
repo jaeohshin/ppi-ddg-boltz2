@@ -91,8 +91,13 @@ for b in blind:
 def sc(rs, label):
     y = np.array([r["y"] for r in rs]); mm = np.array([r["mm"] for r in rs]); rg = np.array([r["ridge"] for r in rs])
     g = np.array([r["pdb"] for r in rs]); k = np.isfinite(rg)
-    out = [f"  {label:34s} n={len(rs):3d}/{k.sum():3d} cplx={len(set(g)):2d}"]
-    out.append(f"mmCSM r={stats.pearsonr(y,mm)[0]:+.3f} rho={stats.spearmanr(y,mm)[0]:+.3f} RMSE={np.sqrt(((y-mm)**2).mean()):.2f}")
+    # The ridge scores only the rows it has a feature vector for. Reporting mmCSM-PPI on
+    # every row while the ridge is on that subset puts two numbers side by side that were
+    # not measured on the same data, and makes the difference column disagree with the
+    # subtraction of the two columns beside it. So the comparable figures are the k ones,
+    # and mmCSM-PPI's all-row score is printed after them, named as what it is.
+    out = [f"  {label:34s} n={len(rs):3d}/{k.sum():3d} cplx={len(set(g)):2d}/{len(set(g[k])):2d}"]
+    out.append(f"mmCSM r={stats.pearsonr(y[k],mm[k])[0]:+.3f} rho={stats.spearmanr(y[k],mm[k])[0]:+.3f} RMSE={np.sqrt(((y[k]-mm[k])**2).mean()):.2f}")
     if k.sum() >= 5:
         out.append(f"| ridge r={stats.pearsonr(y[k],rg[k])[0]:+.3f} rho={stats.spearmanr(y[k],rg[k])[0]:+.3f} RMSE={np.sqrt(((y[k]-rg[k])**2).mean()):.2f}")
         rng = np.random.default_rng(0); gs = np.unique(g[k]); ds = []
@@ -105,6 +110,8 @@ def sc(rs, label):
             lo, hi = np.percentile(ds, [2.5, 97.5])
             d = stats.pearsonr(y[k], rg[k])[0] - stats.pearsonr(y[k], mm[k])[0]
             out.append(f"| delta={d:+.3f} [{lo:+.3f},{hi:+.3f}]")
+    if k.sum() < len(rs):
+        out.append(f"| (mmCSM on all {len(rs)} rows: r={stats.pearsonr(y,mm)[0]:+.3f})")
     print("  ".join(out))
 
 seen_pdb = [b for b in blind if b["pdb"] in train_pdb]

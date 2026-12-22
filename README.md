@@ -280,8 +280,10 @@ The import path is `prefold_probe`, from the repository's earlier name.
 2021), which predicts the effect of *multiple* point mutations from structure-based
 signatures rather than from a foundation model. It uses the predictions shipped inside the
 authors' own released files, so nothing has to be reimplemented. On mmCSM-PPI's own
-595-mutation blind set the ridge scores Pearson 0.865 against 0.687, a paired difference of
-+0.163 [+0.062, +0.351] over 66 complexes.
+595-mutation blind set the ridge scores Pearson 0.865 against 0.702 on the 586 rows both
+models cover, a paired difference of +0.163 [+0.062, +0.351] over 66 complexes.
+mmCSM-PPI's figure over all 595 rows is 0.687; the nine the ridge cannot score are its
+weakest, so the like-for-like comparison is the harder one.
 
 That margin is a property of the split, and the split is lenient: 516 of the 586 scorable
 rows sit on complexes the training release contains. Refitted leave-one-family-out, the

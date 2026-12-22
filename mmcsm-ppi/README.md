@@ -50,21 +50,26 @@ The reader described in the parent directory — a ridge over frozen Boltz-2 blo
 penalty scale each, fitted on the 2-to-3-mutation training rows — scores on 586 of the 595
 blind mutations (66 of 68 complexes; nine rows had no feature row available).
 
+Every row below is those 586, the baselines included — the table above is the full 595,
+and the two must not be read across:
+
 | method | Pearson | 95% CI | Spearman | RMSE | MAE |
 |---|---|---|---|---|---|
-| **Boltz block ridge** | **+0.865** | [+0.769, +0.907] | **+0.813** | **1.436** | 1.119 |
-| mmCSM-PPI | +0.687 | [+0.456, +0.804] | +0.638 | 2.059 | 1.507 |
-| FoldX | +0.395 | [+0.234, +0.518] | +0.370 | 5.277 | 4.128 |
-| Discovery Studio | −0.390 | [−0.515, −0.262] | −0.419 | 5.575 | 4.274 |
+| **Boltz block ridge** | **+0.865** | [+0.771, +0.907] | **+0.813** | **1.436** | 1.119 |
+| mmCSM-PPI | +0.702 | [+0.477, +0.816] | +0.650 | 2.035 | 1.489 |
+| FoldX | +0.402 | [+0.242, +0.528] | +0.381 | 5.285 | 4.138 |
+| Discovery Studio | −0.414 | [−0.526, −0.294] | −0.427 | 5.489 | 4.216 |
 
 Paired against mmCSM-PPI on the same rows, bootstrapping whole complexes:
 
 | | difference | 95% CI | complexes |
 |---|---|---|---|
-| Pearson | **+0.163** | [+0.062, +0.351] | 66 |
-| Spearman | **+0.163** | [+0.055, +0.329] | 66 |
+| Pearson | **+0.163** | [+0.061, +0.348] | 66 |
+| Spearman | **+0.163** | [+0.053, +0.326] | 66 |
 
-Both intervals clear zero. The error falls by 30%, from 2.06 to 1.44 kcal/mol.
+Both intervals clear zero. The error falls by 29%, from 2.04 to 1.44 kcal/mol. Dropping
+the nine unscored rows raises mmCSM-PPI from +0.687 to +0.702, so this is the harder
+comparison, not the flattering one.
 
 On the 36 ZEMu-set rows that overlap: ridge +0.867 / 1.108 against mmCSM-PPI's +0.732 /
 1.730 and ZEMu's +0.636 / 2.134, though ten complexes make that interval wide.
@@ -165,15 +170,22 @@ turns the 130 training entries into 73 families at 99% identity, 67 at 95% and 6
 Grading the blind set by what the training set actually contained
 (`analyse_homology.py`):
 
-| the blind rows where… | rows | complexes | mmCSM-PPI | ridge | difference |
+| the blind rows where… | rows scored | complexes | mmCSM-PPI | ridge | difference |
 |---|---|---|---|---|---|
-| everything | 595 | 68 | +0.687 | +0.865 | **+0.163 [+0.062, +0.352]** |
-| the same PDB entry is in training | 525 | 51 | +0.714 | +0.875 | **+0.142 [+0.039, +0.351]** |
+| everything | 586 of 595 | 66 | +0.702 | +0.865 | **+0.163 [+0.062, +0.352]** |
+| the same PDB entry is in training | 516 of 525 | 49 | +0.733 | +0.875 | **+0.142 [+0.039, +0.351]** |
 | the PDB entry is new | 70 | 17 | +0.672 | +0.753 | +0.082 [−0.029, +0.322] |
 | **the family is new** | **19** | **7** | **+0.306** | **−0.082** | −0.388 [−1.481, −0.004] |
 
-Pearson; the last two rows are at 99% identity, and 95% and 90% give 18 rows over 6
-complexes with mmCSM-PPI at −0.010 and the ridge at −0.225.
+Pearson, every column on the rows the ridge could score — which is what makes the
+difference column the subtraction of the two beside it. On all 595 rows mmCSM-PPI scores
++0.687 and on all 525 it scores +0.714; `analyse_homology.py` prints both, named as such.
+The nine rows it has and the ridge does not are its weakest, which is why restricting to
+the common rows moves it up rather than down.
+
+The last two rows are at 99% identity. At 95% and 90% the stratum is 18 rows over 6
+complexes, with mmCSM-PPI at −0.010 and the ridge at −0.202: the complex that drops out,
+1XXM, is 98.9% identical to 1JTG in the training set and was never a new family.
 
 **The margin shrinks monotonically as the test gets stricter**: +0.163 over everything,
 +0.142 where the complex was trained on, +0.082 on a new PDB entry with an interval that
