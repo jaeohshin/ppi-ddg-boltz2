@@ -1,6 +1,7 @@
 # the tectonic binary is fetched, not tracked
 tectonic
 wordcount.txt
+build_verify.log
 *.aux
 *.bbl
 *.blg

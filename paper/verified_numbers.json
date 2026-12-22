@@ -1,0 +1,962 @@
+{
+ "checks": [
+  {
+   "quantity": "blind rows",
+   "recomputed": 586.0,
+   "printed": 586.0,
+   "ok": true,
+   "where": "Table 3, Fig. 4"
+  },
+  {
+   "quantity": "blind complexes",
+   "recomputed": 66.0,
+   "printed": 66.0,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 Block ridge r",
+   "recomputed": 0.8647937391290665,
+   "printed": 0.865,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 Block ridge rho",
+   "recomputed": 0.8128461116670745,
+   "printed": 0.813,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 Block ridge RMSE",
+   "recomputed": 1.4360266453888122,
+   "printed": 1.436,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 Block ridge MAE",
+   "recomputed": 1.1185683463644878,
+   "printed": 1.119,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 Block ridge CI lo",
+   "recomputed": 0.7693786998976541,
+   "printed": 0.771,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 Block ridge CI hi",
+   "recomputed": 0.9068290750830663,
+   "printed": 0.907,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 mmCSM-PPI r",
+   "recomputed": 0.7019136551201344,
+   "printed": 0.702,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 mmCSM-PPI rho",
+   "recomputed": 0.6502701889744357,
+   "printed": 0.65,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 mmCSM-PPI RMSE",
+   "recomputed": 2.0352656198503207,
+   "printed": 2.035,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 mmCSM-PPI MAE",
+   "recomputed": 1.489419795221843,
+   "printed": 1.489,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 mmCSM-PPI CI lo",
+   "recomputed": 0.47396007165341114,
+   "printed": 0.477,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 mmCSM-PPI CI hi",
+   "recomputed": 0.8149676711773154,
+   "printed": 0.816,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 FoldX r",
+   "recomputed": 0.4024887823109977,
+   "printed": 0.402,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 FoldX rho",
+   "recomputed": 0.3808716745076033,
+   "printed": 0.381,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 FoldX RMSE",
+   "recomputed": 5.285015232411912,
+   "printed": 5.285,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 FoldX MAE",
+   "recomputed": 4.137815699658703,
+   "printed": 4.138,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 FoldX CI lo",
+   "recomputed": 0.244796216760507,
+   "printed": 0.242,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "Table 3 FoldX CI hi",
+   "recomputed": 0.5283498218998957,
+   "printed": 0.528,
+   "ok": true,
+   "where": "Table 3"
+  },
+  {
+   "quantity": "all blind rows: rows",
+   "recomputed": 586.0,
+   "printed": 586.0,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "all blind rows: complexes",
+   "recomputed": 66.0,
+   "printed": 66.0,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "all blind rows: paired delta",
+   "recomputed": 0.16288008400893217,
+   "printed": 0.163,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "all blind rows: delta CI lo",
+   "recomputed": 0.06056369515396231,
+   "printed": 0.061,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "all blind rows: delta CI hi",
+   "recomputed": 0.3477511761017676,
+   "printed": 0.348,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "PDB entry in training: rows",
+   "recomputed": 516.0,
+   "printed": 516.0,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "PDB entry in training: complexes",
+   "recomputed": 49.0,
+   "printed": 49.0,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "PDB entry in training: paired delta",
+   "recomputed": 0.14223507427059223,
+   "printed": 0.142,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "PDB entry in training: delta CI lo",
+   "recomputed": 0.0388094549484155,
+   "printed": 0.039,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "PDB entry in training: delta CI hi",
+   "recomputed": 0.35091206540037895,
+   "printed": 0.351,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "PDB entry new: rows",
+   "recomputed": 70.0,
+   "printed": 70.0,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "PDB entry new: complexes",
+   "recomputed": 17.0,
+   "printed": 17.0,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "PDB entry new: paired delta",
+   "recomputed": 0.08159796032186428,
+   "printed": 0.082,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "PDB entry new: delta CI lo",
+   "recomputed": -0.024064168856629,
+   "printed": -0.024,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "PDB entry new: delta CI hi",
+   "recomputed": 0.33201633921459384,
+   "printed": 0.332,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "protein family new: rows",
+   "recomputed": 19.0,
+   "printed": 19.0,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "protein family new: complexes",
+   "recomputed": 7.0,
+   "printed": 7.0,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "protein family new: paired delta",
+   "recomputed": -0.3877067550094805,
+   "printed": -0.388,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "protein family new: delta CI lo",
+   "recomputed": -1.48110373820158,
+   "printed": -1.481,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "protein family new: delta CI hi",
+   "recomputed": -0.005359894602584675,
+   "printed": -0.005,
+   "ok": true,
+   "where": "Results, SI S5"
+  },
+  {
+   "quantity": "516 + 70 == 586",
+   "recomputed": 586.0,
+   "printed": 586.0,
+   "ok": true,
+   "where": "Results"
+  },
+  {
+   "quantity": "family-new complexes below 90% identity",
+   "recomputed": 6.0,
+   "printed": 6.0,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "lowest identity in that stratum",
+   "recomputed": 0.3157894736842105,
+   "printed": 0.316,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "highest identity in that stratum",
+   "recomputed": 0.3586206896551724,
+   "printed": 0.359,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "1XXM identity to 1JTG",
+   "recomputed": 0.9885931558935361,
+   "printed": 0.989,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "family-new without 1XXM: rows",
+   "recomputed": 18.0,
+   "printed": 18.0,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "family-new without 1XXM: complexes",
+   "recomputed": 6.0,
+   "printed": 6.0,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "family-new without 1XXM: delta",
+   "recomputed": -0.19277314361281994,
+   "printed": -0.193,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "family-new without 1XXM: CI lo",
+   "recomputed": -1.5319447855150454,
+   "printed": -1.532,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "family-new without 1XXM: CI hi",
+   "recomputed": 0.04768433432436907,
+   "printed": 0.048,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S3 single 3-fold, by PDB (1,231 rows): rho",
+   "recomputed": 0.8145808582673072,
+   "printed": 0.8146,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 single 3-fold, by PDB (1,231 rows): r",
+   "recomputed": 0.8683454273879363,
+   "printed": 0.8683,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 single 3-fold, by PDB (1,231 rows): RMSE",
+   "recomputed": 1.40844085627849,
+   "printed": 1.408,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 single 3-fold, by PDB (1,237 rows): rho",
+   "recomputed": 0.8128461116670745,
+   "printed": 0.8128,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 single 3-fold, by PDB (1,237 rows): r",
+   "recomputed": 0.8647937391290665,
+   "printed": 0.8648,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 single 3-fold, by PDB (1,237 rows): RMSE",
+   "recomputed": 1.4360266453888122,
+   "printed": 1.436,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 10x3 repeats, by PDB: rho",
+   "recomputed": 0.8014016740753303,
+   "printed": 0.8014,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 10x3 repeats, by PDB: r",
+   "recomputed": 0.8564967231458221,
+   "printed": 0.8565,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 10x3 repeats, by PDB: RMSE",
+   "recomputed": 1.482272002365555,
+   "printed": 1.482,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 10x3 repeats, row-level: rho",
+   "recomputed": 0.8212686373786715,
+   "printed": 0.8213,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 10x3 repeats, row-level: r",
+   "recomputed": 0.8423697659600475,
+   "printed": 0.8424,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 10x3 repeats, row-level: RMSE",
+   "recomputed": 1.6183790803879103,
+   "printed": 1.618,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 30 Monte-Carlo, mixture-matched: rho",
+   "recomputed": 0.8301037990167143,
+   "printed": 0.8301,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 30 Monte-Carlo, mixture-matched: r",
+   "recomputed": 0.8572820712142718,
+   "printed": 0.8573,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 30 Monte-Carlo, mixture-matched: RMSE",
+   "recomputed": 1.5074600526088737,
+   "printed": 1.507,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 start of the decomposition",
+   "recomputed": 0.8683454273879363,
+   "printed": 0.8683,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 data effect at fixed penalty",
+   "recomputed": 0.0013694683935483454,
+   "printed": 0.0014,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S3 argmax effect",
+   "recomputed": -0.004921156652418102,
+   "printed": -0.0049,
+   "ok": true,
+   "where": "SI S3"
+  },
+  {
+   "quantity": "SI S5 families",
+   "recomputed": 34.0,
+   "printed": 34.0,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 rows",
+   "recomputed": 586.0,
+   "printed": 586.0,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 mmCSM: r",
+   "recomputed": 0.7019136551201344,
+   "printed": 0.702,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 mmCSM: rho",
+   "recomputed": 0.6502701889744357,
+   "printed": 0.65,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 mmCSM: RMSE",
+   "recomputed": 2.0352656198503207,
+   "printed": 2.035,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 mmCSM: MAE",
+   "recomputed": 1.489419795221843,
+   "printed": 1.489,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 A: r",
+   "recomputed": 0.5553171067896052,
+   "printed": 0.555,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 A: rho",
+   "recomputed": 0.6203975041651016,
+   "printed": 0.62,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 A: RMSE",
+   "recomputed": 2.380494865499907,
+   "printed": 2.38,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 A: MAE",
+   "recomputed": 1.7995505232036835,
+   "printed": 1.8,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 B: r",
+   "recomputed": 0.40313007638069404,
+   "printed": 0.403,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 B: rho",
+   "recomputed": 0.40544787957135253,
+   "printed": 0.405,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 B: RMSE",
+   "recomputed": 2.9337256825179154,
+   "printed": 2.934,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 B: MAE",
+   "recomputed": 2.1339903602673886,
+   "printed": 2.134,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 C: r",
+   "recomputed": 0.45119447709363686,
+   "printed": 0.451,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 C: rho",
+   "recomputed": 0.4602199541296905,
+   "printed": 0.46,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 C: RMSE",
+   "recomputed": 2.695243590139915,
+   "printed": 2.695,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S5 C: MAE",
+   "recomputed": 1.9817055593093749,
+   "printed": 1.982,
+   "ok": true,
+   "where": "SI S5"
+  },
+  {
+   "quantity": "SI S4 rdenet: selected alpha",
+   "recomputed": 56.23413251903491,
+   "printed": 56.0,
+   "ok": true,
+   "where": "SI S4"
+  },
+  {
+   "quantity": "SI S4 rdenet: wz score",
+   "recomputed": 0.5889880671729432,
+   "printed": 0.589,
+   "ok": true,
+   "where": "SI S4"
+  },
+  {
+   "quantity": "SI S4 rdenet: variants",
+   "recomputed": 5731.0,
+   "printed": 5731.0,
+   "ok": true,
+   "where": "Methods"
+  },
+  {
+   "quantity": "SI S4 rdenet: complexes",
+   "recomputed": 333.0,
+   "printed": 333.0,
+   "ok": true,
+   "where": "Methods"
+  },
+  {
+   "quantity": "SI S4 hom99: selected alpha",
+   "recomputed": 100.0,
+   "printed": 100.0,
+   "ok": true,
+   "where": "SI S4"
+  },
+  {
+   "quantity": "SI S4 hom99: wz score",
+   "recomputed": 0.5783722694422778,
+   "printed": 0.5784,
+   "ok": true,
+   "where": "SI S4"
+  },
+  {
+   "quantity": "SI S4 hom99: variants",
+   "recomputed": 5731.0,
+   "printed": 5731.0,
+   "ok": true,
+   "where": "Methods"
+  },
+  {
+   "quantity": "SI S4 hom99: complexes",
+   "recomputed": 333.0,
+   "printed": 333.0,
+   "ok": true,
+   "where": "Methods"
+  },
+  {
+   "quantity": "SI S4 holdoutprot: selected alpha",
+   "recomputed": 562.341325190349,
+   "printed": 562.0,
+   "ok": true,
+   "where": "SI S4"
+  },
+  {
+   "quantity": "SI S4 holdoutprot: wz score",
+   "recomputed": 0.5758533173500131,
+   "printed": 0.5759,
+   "ok": true,
+   "where": "SI S4"
+  },
+  {
+   "quantity": "SI S4 holdoutprot: variants",
+   "recomputed": 5731.0,
+   "printed": 5731.0,
+   "ok": true,
+   "where": "Methods"
+  },
+  {
+   "quantity": "SI S4 holdoutprot: complexes",
+   "recomputed": 333.0,
+   "printed": 333.0,
+   "ok": true,
+   "where": "Methods"
+  },
+  {
+   "quantity": "SI S4 ppiformer: selected alpha",
+   "recomputed": 100.0,
+   "printed": 100.0,
+   "ok": true,
+   "where": "SI S4"
+  },
+  {
+   "quantity": "SI S4 ppiformer: wz score",
+   "recomputed": 0.5731107836149962,
+   "printed": 0.5731,
+   "ok": true,
+   "where": "SI S4"
+  },
+  {
+   "quantity": "SI S4 ppiformer: variants",
+   "recomputed": 5731.0,
+   "printed": 5731.0,
+   "ok": true,
+   "where": "Methods"
+  },
+  {
+   "quantity": "SI S4 ppiformer: complexes",
+   "recomputed": 333.0,
+   "printed": 333.0,
+   "ok": true,
+   "where": "Methods"
+  }
+ ],
+ "values": {
+  "table3": {
+   "Block ridge": {
+    "n": 586,
+    "pearson": 0.8647937391290665,
+    "spearman": 0.8128461116670745,
+    "kendall": 0.63165197411889,
+    "rmse": 1.4360266453888122,
+    "mae": 1.1185683463644878,
+    "ci": [
+     0.7693786998976541,
+     0.9068290750830663
+    ]
+   },
+   "mmCSM-PPI": {
+    "n": 586,
+    "pearson": 0.7019136551201344,
+    "spearman": 0.6502701889744357,
+    "kendall": 0.482313067607923,
+    "rmse": 2.0352656198503207,
+    "mae": 1.489419795221843,
+    "ci": [
+     0.47396007165341114,
+     0.8149676711773154
+    ]
+   },
+   "FoldX": {
+    "n": 586,
+    "pearson": 0.4024887823109977,
+    "spearman": 0.3808716745076033,
+    "kendall": 0.2591983478364038,
+    "rmse": 5.285015232411912,
+    "mae": 4.137815699658703,
+    "ci": [
+     0.244796216760507,
+     0.5283498218998957
+    ]
+   }
+  },
+  "strata": {
+   "all blind rows": {
+    "delta": 0.16288008400893217,
+    "lo": 0.06056369515396231,
+    "hi": 0.3477511761017676,
+    "n_complexes": 66,
+    "beats": true,
+    "rows": 586,
+    "complexes": 66
+   },
+   "PDB entry in training": {
+    "delta": 0.14223507427059223,
+    "lo": 0.0388094549484155,
+    "hi": 0.35091206540037895,
+    "n_complexes": 49,
+    "beats": true,
+    "rows": 516,
+    "complexes": 49
+   },
+   "PDB entry new": {
+    "delta": 0.08159796032186428,
+    "lo": -0.024064168856629,
+    "hi": 0.33201633921459384,
+    "n_complexes": 17,
+    "beats": false,
+    "rows": 70,
+    "complexes": 17
+   },
+   "protein family new": {
+    "delta": -0.3877067550094805,
+    "lo": -1.48110373820158,
+    "hi": -0.005359894602584675,
+    "n_complexes": 7,
+    "beats": false,
+    "rows": 19,
+    "complexes": 7
+   }
+  },
+  "family_new_identity": {
+   "1ak4": 0.3586206896551724,
+   "1qab": 0.3277777777777778,
+   "1xxm": 0.9885931558935361,
+   "1ycs": 0.32142857142857145,
+   "3m63": 0.35526315789473684,
+   "3u82": 0.3157894736842105,
+   "4myw": 0.3157894736842105
+  },
+  "family_new_without_1xxm": {
+   "delta": -0.19277314361281994,
+   "lo": -1.5319447855150454,
+   "hi": 0.04768433432436907,
+   "n_complexes": 6,
+   "beats": false,
+   "rows": 18
+  },
+  "selection": {
+   "single 3-fold, by PDB (1,231 rows)": {
+    "n": 586,
+    "pearson": 0.8683454273879363,
+    "spearman": 0.8145808582673072,
+    "kendall": 0.6344779223313959,
+    "rmse": 1.40844085627849,
+    "mae": 1.0938847088400434
+   },
+   "single 3-fold, by PDB (1,237 rows)": {
+    "n": 586,
+    "pearson": 0.8647937391290665,
+    "spearman": 0.8128461116670745,
+    "kendall": 0.63165197411889,
+    "rmse": 1.4360266453888122,
+    "mae": 1.1185683463644878
+   },
+   "10x3 repeats, by PDB": {
+    "n": 586,
+    "spearman": 0.8014016740753303,
+    "pearson": 0.8564967231458221,
+    "kendall": 0.6193205637370452,
+    "rmse": 1.482272002365555,
+    "mae": 1.160273253942758
+   },
+   "10x3 repeats, row-level": {
+    "n": 586,
+    "spearman": 0.8212686373786715,
+    "pearson": 0.8423697659600475,
+    "kendall": 0.643995061972687,
+    "rmse": 1.6183790803879103,
+    "mae": 1.1231348401990902
+   },
+   "30 Monte-Carlo, mixture-matched": {
+    "n": 586,
+    "spearman": 0.8301037990167143,
+    "pearson": 0.8572820712142718,
+    "kendall": 0.6562797624667215,
+    "rmse": 1.5074600526088737,
+    "mae": 1.0603134783321264
+   }
+  },
+  "six_rows": {
+   "1231 at its own argmax": 0.8683454273879363,
+   "1237 at (w=0.5, alpha=1)": 0.8697148957814846,
+   "1237 at its own argmax": 0.8647937391290665
+  },
+  "lofo": {
+   "A": {
+    "metrics": {
+     "n": 586,
+     "pearson": 0.5553171067896052,
+     "spearman": 0.6203975041651016,
+     "rmse": 2.380494865499907,
+     "mae": 1.7995505232036835
+    },
+    "paired_vs_mmCSM": {
+     "pearson": [
+      -0.0757727839649292,
+      -0.3430822538042953,
+      0.3698046427285195
+     ],
+     "spearman": [
+      -0.010281546731196219,
+      -0.1929312375451477,
+      0.2993279534134074
+     ]
+    }
+   },
+   "B": {
+    "metrics": {
+     "n": 586,
+     "pearson": 0.40313007638069404,
+     "spearman": 0.40544787957135253,
+     "rmse": 2.9337256825179154,
+     "mae": 2.1339903602673886
+    },
+    "paired_vs_mmCSM": {
+     "pearson": [
+      -0.20142245033521655,
+      -0.48699569483481653,
+      0.35194917034842227
+     ],
+     "spearman": [
+      -0.17274334800812874,
+      -0.4516513005762881,
+      0.3086191294979807
+     ]
+    }
+   },
+   "C": {
+    "metrics": {
+     "n": 586,
+     "pearson": 0.45119447709363686,
+     "spearman": 0.4602199541296905,
+     "rmse": 2.695243590139915,
+     "mae": 1.9817055593093749
+    },
+    "paired_vs_mmCSM": {
+     "pearson": [
+      -0.16580059104690345,
+      -0.44297518398272123,
+      0.36938729667235365
+     ],
+     "spearman": [
+      -0.13499315601492032,
+      -0.39456576510442193,
+      0.2927139654103432
+     ]
+    }
+   },
+   "mmCSM": {
+    "n": 586,
+    "pearson": 0.7019136551201344,
+    "spearman": 0.6502701889744357,
+    "rmse": 2.0352656198503207,
+    "mae": 1.489419795221843
+   }
+  },
+  "extended_grid": {
+   "rdenet": {
+    "alpha": 56.23413251903491,
+    "per_structure_pcc": 0.5889880671729432,
+    "per_structure_srcc": 0.5734433036519904,
+    "n_scored": 116,
+    "interior": true
+   },
+   "ppiformer": {
+    "alpha": 100.0,
+    "per_structure_pcc": 0.5731107836149962,
+    "per_structure_srcc": 0.5543828603517507,
+    "n_scored": 116,
+    "interior": true
+   },
+   "hom99": {
+    "alpha": 100.0,
+    "per_structure_pcc": 0.5783722694422778,
+    "per_structure_srcc": 0.5668200630164173,
+    "n_scored": 116,
+    "interior": true
+   },
+   "holdoutprot": {
+    "alpha": 562.341325190349,
+    "per_structure_pcc": 0.5758533173500131,
+    "per_structure_srcc": 0.5577529695267756,
+    "n_scored": 116,
+    "interior": true
+   }
+  }
+ }
+}

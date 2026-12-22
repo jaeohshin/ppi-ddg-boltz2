@@ -175,7 +175,7 @@ Grading the blind set by what the training set actually contained
 | everything | 586 of 595 | 66 | +0.702 | +0.865 | **+0.163 [+0.061, +0.348]** |
 | the same PDB entry is in training | 516 of 525 | 49 | +0.733 | +0.875 | **+0.142 [+0.039, +0.351]** |
 | the PDB entry is new | 70 | 17 | +0.672 | +0.753 | +0.082 [−0.024, +0.332] |
-| **the family is new** | **19** | **7** | **+0.306** | **−0.082** | −0.388 [−1.481, −0.004] |
+| **the family is new** | **19** | **7** | **+0.306** | **−0.082** | −0.388 [−1.481, −0.005] |
 
 These four intervals are this script's own 10,000-draw paired bootstrap over whole
 complexes, seeded at 0 — the same estimator `demo.ipynb` uses, so the two implementations

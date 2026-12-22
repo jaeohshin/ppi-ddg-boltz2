@@ -14,7 +14,9 @@ Introduction과 Discussion은 비워 두었고, Methods·Results·표·그림·�
 | `fig1_method.py` … `fig4_external.py` | 그림 생성 스크립트 |
 | `figstyle.py` | 공통 스타일과 `fit_width()` |
 | `figures/*.pdf` | 생성된 그림 |
-| `build.sh` | 그림 재생성 + 컴파일 |
+| `verify_numbers.py` | 레포에서 재현 가능한 원고 숫자 102개를 재계산하고 대조 |
+| `verified_numbers.json` | 위 스크립트의 출력 |
+| `build.sh` | 숫자 검증 → 그림 재생성 → 컴파일 |
 | `oup-authoring-template.cls`, `oup-abbrvnat.bst` | OUP 공식 템플릿 (CTAN, 2026) |
 
 빌드: `./build.sh` (TeX 없으면 `TEX=` 로 지정). `build/`는 `.gitignore` 대상이라
@@ -34,76 +36,79 @@ PDF는 커밋되지 않습니다.
 - 현재 APC. 2024년 기준 할인가 $1,750이라는 수치만 찾았고, 현재 값이 아닐 수 있습니다.
 - `\documentclass` 옵션(`contemporary, large`)이 이 저널 조판과 맞는지
 
-## 2. 이 레포에서 재현되지 않는 숫자가 있습니다 ★
+## 2. 숫자 검증 — 2026-12-22에 한 바퀴 돌렸습니다 ★
 
-본문과 SI의 대부분 숫자는 `docs/comparison_*.json`, `block_ablation.json`,
-`pairblock_bootstrap.json`, `mmcsm-ppi/data/` 에서 **스크립트가 직접 계산**합니다.
-제가 모든 그림 숫자를 레포에서 재계산해 `RESULTS.md`·`README.md`와 대조했고 전부 일치했습니다.
+### 2a. 이제 `./build.sh`가 숫자를 먼저 검사합니다
 
-**다음은 작업 레포(`/data/work/PreFold`, 원격 `jaeohshin/prefold-dg-mechanism`)의 실험
-기록에서 옮겨 적은 것이고, 이 레포의 커밋된 아티팩트만으로는 다시 계산할 수 없습니다.**
-
-| 숫자 | 어디에 쓰였나 |
-|---|---|
-| 공유 페널티 0.53–0.56 / 폭 정규화 0.59–0.61 (차이 0.049) | 본문 Methods, SI S2 |
-| frozen-head branch ablation (`wz` −0.082/−0.087, `ws` −0.046, `wsi` −0.025) | SI S2 |
-| 재현 표 (SKEMPI 0.622/0.597/0.744/0.798, HER2 0.546) | 본문 Reproduction, SI S1 |
-| feature 추출 갭 추적 (0.492 → 0.451 → cosine 0.95 등) | SI S1 |
-| 페널티 선택 표 5행 | SI S3 |
-| LOFO 표와 weight sweep | SI S5 |
-
-### 2a. 0.53의 출처 — 찾았습니다 ★
-
-재계산하려다 멈췄습니다. 기록이 있습니다. **작업 레포의 작업 트리에는 없고, git 히스토리
-안에만 있습니다** (커밋 `23fb061`에서 `docs/EXPERIMENTS.md`가 축약되면서 빠졌습니다).
-따라서 `git show`로 꺼내야 합니다:
+`verify_numbers.py`가 **이 레포에서 재현 가능한 원고 숫자 102개를 전부 재계산해 원고에
+인쇄된 값과 대조**하고, 하나라도 어긋나면 **빌드를 세웁니다**. 현재 **102/102 일치**.
 
 ```bash
-cd /data/work/PreFold
-git show 414dbaa:docs/EXPERIMENTS.md            # 2026-10-07 (b)와 (c) 항목
-git show 1b43bce:analysis/reproduction_gap/results/head_vs_ridge_equivalence.log
-git show 1b43bce:analysis/reproduction_gap/results/block_weighted_linear_reader.log
+cd paper && python3 verify_numbers.py     # 표로 출력 + verified_numbers.json 기록
 ```
 
-한 번의 실행, 같은 코호트(**rdenet split, 5,436 variants, 112 complexes**, out-of-fold,
-페널티는 training split 안에서 nested group 5-fold로 선택):
+덮는 범위: 본문 Table 3 전부(FoldX·RMSE·MAE·CI 포함), 계층별 paired difference
+(586/516/70/19행), 1XXM 민감도, SI S3 선택 규칙 5행, SI S4 확장 그리드와 argmax 내부성,
+SI S5 LOFO 표, 코호트 개수 전부. 상관계수는 **레포 자체 harness**(`mmcsm_bench.score`)로
+계산하므로 원고가 인용한 바로 그 구간입니다.
 
-| representations | 공유 페널티 하나 (`exact_all3`) | 폭 정규화 (`equal_weights`) |
+**주의 — bootstrap draw 수.** 계층별 구간은 `analyse_homology.py`의 루프(10,000 draws,
+seed 0, early stop 없음)로 계산해야 재현됩니다. `mmcsm_bench.score.paired_delta`는
+4,000 draws여서 가장 작은 층(19행/7복합체)의 하한이 0.013 움직입니다. 스크립트 안에
+그 이유를 주석으로 적어 뒀습니다.
+
+### 2b. 찾아서 고친 오류 6건 ★
+
+| # | 무엇이 틀렸나 | 어디 | 고친 값 |
+|---|---|---|---|
+| 1 | SI S3 1행이 **1,237행 피팅의 숫자**를 1,231행 선택 결과로 달아 놓음 | SI S3 표, `docs/SELECTION.md` | ρ 0.8197→**0.8146**, r 0.8697→**0.8683**, RMSE 1.402→**1.408** |
+| 2 | 같은 절 산문이 분해의 시작점을 0.8697로 적어, −0.0049와 +0.0014가 서로 안 맞음 | SI S3, `docs/SELECTION.md` | "0.8683 → 0.8648", 총 −0.0035 = 데이터 +0.0014 + argmax −0.0049 |
+| 3 | "0.12 below (0.492 against 0.590)" — **0.492 대 0.590은 0.098**이고, 0.12는 recycle-10(0.468)의 격차 | SI S1 | "0.10 below", 0.12는 ten recycles 쪽으로 |
+| 4 | "All five printed values lie inside the corresponding intervals" — 표는 **6행**이고 구간은 **HER2 하나뿐** | SI S1 | HER2 5 fold / 구간 1개로 정확히 다시 씀 |
+| 5 | `wsi`만 점값 0.025 (두 arm은 0.0215와 0.0249) | SI S2 | **0.022–0.025** (wz를 범위로 적은 것과 통일) |
+| 6 | without-1XXM 구간 하한 **−1.445가 레포 어디에도 없음** (제가 원고 작업 중 계산) | SI S5 | 스크립트 값 **−1.532**. family-new 상한도 −0.004→**−0.005** |
+
+1·2번은 `docs/SELECTION.md`가 상류 원인이라 거기도 고쳤습니다.
+`selection_study/*_PLAN.md` 두 곳에도 같은 0.8697이 남아 있는데, **사전등록 문서라
+일부러 두었습니다** — 기록을 소급해 고치면 안 되므로.
+
+### 2c. 작업 레포 기록과 대조해 확인한 것 (오류 없음)
+
+`/data/work/PreFold`의 **git 히스토리**에서 꺼내 확인했습니다. 작업 트리에는 없습니다
+(커밋 `23fb061`에서 축약). ada의 `/gpfs/jaeohshin/work/prefold-dg-mechanism`에는
+`analysis/reproduction_gap/results/` 128개 파일이 디스크에 그대로 있습니다(HEAD 동일,
+clean) — 다만 로컬 git 히스토리로 충분합니다.
+
+| 숫자 | 원 기록 | 결과 |
 |---|---|---|
-| 우리가 재추출 (`own_tpl`) | **0.5304** | **0.5894** |
-| 저자 릴리스 (`author`) | **0.5588** | **0.6067** |
+| 공유 페널티 0.53–0.56 / 폭 정규화 0.59–0.61 | `1b43bce`, 2026-10-07 (b)(c), `head_vs_ridge_equivalence.log` | ✓ 0.5304/0.5894 (own), 0.5588/0.6067 (author). α 3e4–1e5로 **그리드 내부** |
+| frozen-head ablation | `c2596ac`, `branch_ablation.log` | ✓ wz 0.0820/0.0872, ws 0.0457/0.0464, wsi 0.0215/0.0249 (→ 오류 5) |
+| 재현 표 0.622/0.597/0.744/0.798 | 2026-10-07 (e), `reproduce_for_report.py`, `report_numbers.json` | ✓ 0.6216/0.5968/0.7436/0.798, 코호트 5,731/333/116 — **본문과 같은 코호트** |
+| HER2 0.546 [0.483, 0.606] / 0.542 | 2026-10-07 (e), `her2_bootstrap.log` | ✓ 단 **Table S4의 9개 제외 규칙**에 의존 → 오류 4에서 명시 |
+| feature 갭 0.492 / 0.468 / 0.590 | 2026-10-05, 2026-10-07 | ✓ 값은 맞고 격차 산술이 틀림 → 오류 3 |
+| 131/328, ipTM r 0.485, 0.159→0.451 = 77% | 2026-10-09 계열 | ✓ 전부 일치 (class A = 12 complexes) |
+| 라벨 5,471/5,471 WT, 99.3% mutant | 2026-10-06 `label_identity.py` | ✓ 정확히 일치 |
+| cosine 0.95 (저자 대비) / 0.92 (자체 두 run) | 2026-10-09 | ✓ 둘 다 wz 기준으로 맞음 |
 
-- 선택된 α는 공유 페널티 쪽이 **3e4–1e5로 그리드 내부**입니다. 그리드 끝에 걸려서 나온
-  낮은 점수가 아닙니다 — 제가 재계산하려던 이유가 바로 이 의심이었는데, 기록이 이미
-  답하고 있었습니다.
-- `0.049`는 **또 다른 실험**입니다: 2026-10-07 (i) `block_fusion.py`의
-  `boltz 0.6153` vs `concat_single 0.5658`, paired CI [0.004, 0.095].
-  2026-10-08 (b)가 "약한 블록이 강한 블록을 잡아먹는다"는 해석을 철회했습니다.
+### 2d. 아직 남은 검증 (3·4·5·6번 항목)
 
-**원고를 고쳤습니다.** 이전 문장은 `own_tpl`의 0.53과 저자 피클 코호트의 0.622를 짝지어서
-서로 다른 feature set을 섞고 있었습니다. 지금은 양쪽 다 **같은 행에서 잰 짝**으로 적고
-(본문 0.53–0.56 → 0.59–0.61), SI S2에 위 2×2 표와 코호트를 명시했습니다.
+- **내부 정합성 전수 점검** — abstract ↔ Results ↔ 표 ↔ 그림 캡션에서 같은 양이 다른 값으로
+  적혀 있는지. 자동 스윕은 "레포 어딘가에 존재하느냐"만 봤습니다. 특히 `cohort1231`(r 0.868,
+  RMSE 1.408)과 `cohort1237`(0.865, 1.436)이 섞이지 않았는지 — **오류 1이 정확히 그 사고였습니다.**
+- **인용 내용** — 서지는 확인했지만 주장은 안 봤습니다. 특히 **"56% 누출"**이 Bushuiev 외에서
+  그 정의로 그 값인지. Luo 외 ICLR 2023 서지.
+- **부호 규약** — SI S6의 Discovery Studio 부호 주장.
+- **그림 캡션 수치** — 그림 자체는 JSON에서 계산하지만 캡션은 손으로 적었습니다.
 
-**남은 흠 하나.** 기록의 코호트는 5,436/112 (head와 맞춘 부분집합)이고 이 논문의 코호트는
-5,731/116입니다. SI가 코호트를 밝혀 적었으므로 모순은 없습니다. 논문 전체를 한 코호트로
-통일하고 싶으시면 재실행이 필요한데, 그건 선택 사항입니다.
+### 2e. 재실행이 필요하면 — 막혀 있지 않습니다
 
-### 2b. 재실행이 필요하면 — 막혀 있지 않습니다
-
-- **피클은 이미 로컬에 있고 해시 검증까지 끝났습니다.**
-  `/data/work/PreFold/processed_data/skempi_{mut,wt}.pkl`의 SHA-256이
-  `docs/PROVENANCE.md`에 고정된 값과 정확히 일치합니다. 다운로드 불필요.
-- 이건 **저자의 Zenodo 릴리스**(record 20236663)이지 우리가 추출한 게 아닙니다.
-  우리 추출본은 `prefold-dg-mechanism/processed_data/`에 따로 있고
-  (`scaled_v1_r10_tplfull`이 저자와 맞춘 것), PROVENANCE.md가 둘을 섞지 말라고 경고합니다.
-- 시간: 쉬는 머신에서 **약 20분** (`block_ablation.py` docstring의 "split당 5분"과 일치).
-  부하가 걸린 상태에서는 실측 8시간까지 늘어납니다. RAM 약 25 GB.
-- **그리드를 반드시 넓히세요.** `reader.py::_block_gram()`이 마지막에 `G /= p`를 하므로,
-  공유 페널티는 `Σ_b p_b · G_b` (같은 Gram, 가중치만 다름)입니다. 고윳값이 약 147,456배
-  커지므로 최적 α가 표준 13점 그리드(상한 1e3) 위로 벗어납니다. `10^-3…10^9` 정도에
-  argmax 내부성 검사를 붙여야 합니다 — `pair_block.py`가 128폭 arm에 쓰는 패턴 그대로.
-  (제가 `block_ablation.py`에 `shared` arm을 넣어 봤다가 되돌렸습니다. 필요하면 다시
-  만드시되 이 그리드 문제를 기억하세요.)
+- 피클은 로컬에 있고 **해시 검증까지 끝났습니다**:
+  `/data/work/PreFold/processed_data/skempi_{mut,wt}.pkl`의 SHA-256이 `docs/PROVENANCE.md`의
+  고정값과 일치. 저자 Zenodo 릴리스(record 20236663)이지 우리 추출본이 아닙니다.
+- 시간: 쉬는 머신 **약 20분**, 부하 걸리면 8시간. RAM 약 25 GB.
+- **그리드를 넓히세요.** `reader.py::_block_gram()`이 `G /= p`로 끝나므로 공유 페널티는
+  `Σ_b p_b · G_b`이고 고윳값이 약 147,456배 큽니다. 13점 그리드(상한 1e3)를 벗어나니
+  `10^-3…10^9`에 argmax 내부성 검사를 붙여야 합니다 — `pair_block.py`가 128폭 arm에 쓰는 패턴.
 
 ## 3. 레퍼런스 — 확인한 것과 못 한 것
 

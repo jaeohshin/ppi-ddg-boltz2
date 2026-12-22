@@ -10,9 +10,10 @@ changed the status of the headline number.
 
 Recovering six ambiguous training rows — 0.5% of the cohort — moved the selected
 penalty from (weight 0.5, alpha 1) to (weight 1, alpha 3.16) and the blind
-Pearson from 0.8697 to 0.8648. Holding the penalty fixed, those six rows were
-worth **+0.0014 at either setting**. The entire apparent regression was the
-argmax moving: −0.0049 against +0.0014.
+Pearson from 0.8683 to 0.8648. Holding the penalty fixed, those six rows were
+worth **+0.0014 at either setting**. So the −0.0035 is the argmax moving
+(−0.0049) against the data changing (+0.0014): the apparent regression is the
+selection, not the rows.
 
 So the selection was carrying more than three times the signal the data carried,
 and the single 3-fold split that produced it decides everything on one partition
@@ -26,7 +27,7 @@ scored once, after its selection was closed.
 
 | inner split | selected | inner ρ | blind ρ | blind r | RMSE |
 |---|---|---|---|---|---|
-| single 3-fold, grouped by PDB (1,231 rows) | w=0.5, α=1 | — | 0.8197 | 0.8697 | 1.402 |
+| single 3-fold, grouped by PDB (1,231 rows) | w=0.5, α=1 | — | 0.8146 | 0.8683 | 1.408 |
 | single 3-fold, grouped by PDB (1,237 rows) | w=1, α=3.16 | — | 0.8128 | 0.8648 | 1.436 |
 | 10×3 repeats, grouped by PDB | w=0.5, α=3.16 | 0.702 | 0.8014 | 0.8565 | 1.482 |
 | 10×3 repeats, row-level | w=4, α=0.1 | 0.885 | 0.8213 | 0.8424 | 1.618 |

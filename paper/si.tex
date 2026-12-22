@@ -46,7 +46,10 @@ a closed-form baseline for protein--protein $\Delta\Delta G$''}
 \section{Reproduction of the published figures}
 
 Run from the released pickles alone, the published pipeline gives the values in
-Table~\ref{tab:repro}. All five printed values lie inside the corresponding intervals.
+Table~\ref{tab:repro}. The reader is higher on all five HER2 folds, but the printed HER2
+value lies inside our interval: a match, not a win. The HER2 rows apply the nine-complex
+exclusion of the published Table~S4, re-derived here from the SKEMPI chain sequences;
+without it the same fit gives PCC $0.537$ and SRCC $0.532$.
 
 \begin{table}[h]
 \caption{Clean-room reproduction against the printed values.}
@@ -67,9 +70,9 @@ HER2, SRCC                & $0.542$ & $0.529$ \\
 
 \subsection{The feature-extraction gap, and what closed it}
 
-Features extracted with our own Boltz-2 pipeline initially trained $0.12$ below the
+Features extracted with our own Boltz-2 pipeline initially trained $0.10$ below the
 released ones ($0.492$ against $0.590$ per-structure PCC). Changing the recycle count did
-not account for it ($0.468$ at ten recycles, worse). Decomposing the gap against the
+not account for it: ten recycles scored $0.468$, worse, and $0.12$ below. Decomposing the gap against the
 released artefacts showed $131$ of $328$ wild-type complexes pooling over the wrong
 interface, with ipTM correlating with the released values at only $0.485$. Replacing the
 features of the twelve worst complexes while holding the trained head fixed moved the
@@ -111,7 +114,7 @@ overwhelming weak ones.
 
 A frozen-head branch ablation ranks the blocks in the same order as the refits of the
 main text: removing $w_{z}$ costs $0.082$--$0.087$, $w_{s}$ costs $0.046$ and $w_{si}$
-costs $0.025$. Because that ablation never refits without a branch, it cannot show that a
+costs $0.022$--$0.025$. Because that ablation never refits without a branch, it cannot show that a
 block is dispensable; the refits in Table~2 of the main text can.
 
 %% ===========================================================================
@@ -122,9 +125,10 @@ cross-validation inside the training rows, with the test half untouched.
 
 On the external blind set, recovering six ambiguous training rows ($0.5\%$ of the cohort)
 moved the selected setting from $(w{=}0.5, \alpha{=}1)$ to $(w{=}1, \alpha{=}3.16)$ and
-the blind Pearson from $0.8697$ to $0.8648$. Held at a fixed penalty those six rows were
-worth $+0.0014$ at either setting, so the apparent regression was the argmax moving
-($-0.0049$) rather than the data changing ($+0.0014$).
+the blind Pearson from $0.8683$ to $0.8648$. Held at a fixed penalty those six rows were
+worth $+0.0014$ at either setting, so the $-0.0035$ decomposes into the argmax moving
+($-0.0049$) against the data changing ($+0.0014$): the apparent regression is the
+selection, not the rows.
 
 Five selection rules were compared, differing only in the inner split
 (Table~\ref{tab:selection}). Repeating the grouped split ten times stabilised the argmax
@@ -139,7 +143,7 @@ $\alpha \approx 1$, an offset that more repeats cannot remove.
 \toprule
 Inner split & Selected & Blind $\rho$ & Blind $r$ & RMSE \\
 \midrule
-single 3-fold, by PDB (1{,}231 rows) & $w{=}0.5,\alpha{=}1$    & $0.8197$ & $0.8697$ & $1.402$ \\
+single 3-fold, by PDB (1{,}231 rows) & $w{=}0.5,\alpha{=}1$    & $0.8146$ & $0.8683$ & $1.408$ \\
 single 3-fold, by PDB (1{,}237 rows) & $w{=}1,\alpha{=}3.16$   & $0.8128$ & $0.8648$ & $1.436$ \\
 $10\times3$ repeats, by PDB          & $w{=}0.5,\alpha{=}3.16$ & $0.8014$ & $0.8565$ & $1.482$ \\
 $10\times3$ repeats, row-level       & $w{=}4,\alpha{=}0.1$    & $0.8213$ & $0.8424$ & $1.618$ \\
@@ -221,12 +225,12 @@ above about $0.1$.
 Graded by what the training release contained, the external margin is $+0.163$
 $[+0.061,+0.348]$ over all $586$ rows, $+0.142$ $[+0.039,+0.351]$ on the $516$ rows whose
 PDB entry is in training, $+0.082$ $[-0.024,+0.332]$ on the $70$ rows whose entry is new,
-and $-0.388$ $[-1.481,-0.004]$ on the $19$ rows over $7$ complexes whose family is new.
+and $-0.388$ $[-1.481,-0.005]$ on the $19$ rows over $7$ complexes whose family is new.
 The last stratum is reported without a verdict: five of its seven complexes contribute one
 row each, and of the seven, six are $31.6$--$35.9\%$ identical to their closest training
 complex while one (1XXM) is $98.9\%$ identical to 1JTG and passes only because the cut is
 at $99\%$. Dropping it leaves $18$ rows over $6$ complexes and a difference of $-0.193$
-$[-1.445,+0.048]$.
+$[-1.532,+0.048]$.
 
 %% ===========================================================================
 \section{The third baseline in the mmCSM-PPI release}
