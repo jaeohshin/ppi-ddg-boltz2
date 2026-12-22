@@ -8,7 +8,7 @@ with it:
     python build_demo.py
     jupyter nbconvert --to notebook --execute --inplace demo.ipynb
 
-Executing it takes about a minute, almost all of it in Block 0. Everything the
+Executing it takes a minute or two, almost all of it in Block 0. Everything the
 notebook reads is in this repository, so it needs no arguments and no network.
 """
 import json, pathlib
@@ -30,34 +30,17 @@ md(r"""
 | | |
 |---|---|
 | **1. Head-to-head against mmCSM-PPI** | On mmCSM-PPI's own published blind test, scored on the same rows, our model reaches Pearson **0.865** against its **0.702**, and cuts RMSE from 2.04 to **1.44 kcal/mol**. The paired difference is **+0.163**, 95% CI [+0.06, +0.35] — an interval clear of zero. |
-| **2. What that win is, and is not** | The blind set is split by *mutation count*, so 88% of its rows sit on complexes the training set contains. Graded by how strict the test is, the margin shrinks monotonically and does not survive a genuinely new protein family — for either model. |
+| **2. What that win is, and is not** | The blind set is split by *mutation count*, so 88% of its rows sit on complexes the training set contains. Graded by how strict the test is, the margin shrinks — and on a genuinely new protein family neither model has been shown to work. |
 | **3. What is doing the work** | A closed-form ridge on these representations matches or beats a 58.4M-parameter trained head on the same inputs and folds, and **128 of the 295,040 features carry the signal.** |
 
-### How this notebook is organised
+**Run Block 0 before the review, not during it.** It takes a minute or two — fetching every
+input and running 10,000-resample bootstraps — and everything after it is instant, printed
+from values already in memory. Two cells are live by design: Part 4 refits the model in
+a few seconds and checks it against the committed number, and Part 5 redraws for any
+complex you name.
 
-**Block 0 is preparation. Run it before the review, not during it.** It takes about a
-minute: it checks and downloads every input, loads them, and does all of the arithmetic —
-the bootstrap intervals are 10,000 resamples each and that is where the minute goes.
-
-**Everything after Block 0 is instant.** Each part prints its table and draws its figure
-from values already in memory, so you can run a cell, talk to it, and move on without
-waiting in front of an audience.
-
-Two exceptions, both marked where they appear and both deliberate:
-
-- **Part 4 refits the model live**, in about five seconds, and checks that it reproduces
-  the committed number. It is there for the reviewer who wants to see the model run
-  rather than see its output.
-- **Part 5 is the worked example.** Change one variable to any complex in the cohort and
-  the per-mutation table and plot redraw.
-
-### Requirements
-
-`numpy`, `pandas`, `scipy`, `matplotlib`, `jupyter`. Nothing else. **No GPU and no model
-training.** The whole clone is 9 MB, including `pair_block.npz` — the 128 numbers per
-variant that Part 4 refits the model from. The 6.8 GB Boltz-2 pickles are needed only to
-rebuild that cache from the raw structures, which this notebook never does. Block 0
-fetches anything missing.
+`numpy`, `pandas`, `scipy`, `matplotlib`. Nothing else, **no GPU and no training.** The
+whole clone is 9 MB, and Block 0 fetches anything missing.
 """)
 
 md(r"""
@@ -470,18 +453,13 @@ mmCSM-PPI trained under exactly this condition, so on the paper's own protocol t
 comparison is fair — but **no row above the last is a test of generalisation** to an
 unseen protein.
 
-The last row runs the other way, and it is the one to be careful with for two separate
-reasons. It is 19 rows over 7 complexes with an interval 1.5 wide — far too little to
-conclude anything from, which is why the question is put directly below instead. And
-**neither model predicts anything there**: mmCSM-PPI reaches r = +0.31 and ours −0.08,
-against +0.67 to +0.88 on every row above. A difference of −0.388 between two numbers
-that close to zero is not a difference between two working models, so the figure shows
-both panels — where each model lands, and the gap between them.
-
-**That row is deliberately left without a verdict.** Its seven complexes were not assembled
-to test transfer to a new protein. They are what remained after filtering someone else's
-blind set — the one built by splitting on mutation count — and five of the seven contribute
-a single row each. The row reports what it measured and stops there.
+**The last row is deliberately left without a verdict.** It is 19 rows over 7 complexes
+with an interval 1.5 wide, and **neither model predicts anything there** — mmCSM-PPI
+reaches r = +0.31 and ours −0.08, against +0.67 to +0.88 on every row above. A difference
+between two numbers that close to zero is not a difference between two working models, so
+the figure shows both panels: where each model lands, and the gap between them. Those
+seven complexes were never assembled to test transfer; they are what remained after
+filtering someone else's blind set. The question is put directly below instead.
 
 <details>
 <summary>Why our number is negative there, and what was checked</summary>
@@ -701,17 +679,14 @@ splits — the problem is the split, not one model — but the head loses twice 
 **2.** The last column is 128 features; our main column is 295,040. On both controlled
 splits the 128 do everything the 295,040 do.
 
-Each of those two columns is reported at **its own** penalty, which is why the table
-prints two. They are different models and their penalty curves peak in different places —
-α 100 and 562 for the 128, α 31.6 and 10 for the 295,040 — so holding one number across
-both would handicap whichever model it suits less. Checking the 128 at the main column's
-penalty gives 0.5765 on `hom99` and 0.5363 on `holdoutprot`, and that second figure is
-not a fair reading of it. On `hom99` and `holdoutprot` the penalty quoted for the main
-column is also its own best; on `rdenet` it is deliberately not, as the note below the
-table explains. Removing the two 147,456-wide sequence blocks
-costs 0.038 on the leaked split and nothing measurable on either controlled one: those
-blocks help only when a close relative of the test complex sits in training, which is
-retrieval of a known answer rather than a model of the interaction.
+Removing the two 147,456-wide sequence blocks costs 0.038 on the leaked split and nothing
+measurable on either controlled one: those blocks help only when a close relative of the
+test complex sits in training, which is retrieval of a known answer rather than a model of
+the interaction.
+
+Each column is reported at **its own** penalty, because the two are different models whose
+penalty curves peak in different places, and holding one number across both would handicap
+whichever it suits less. `docs/SELECTION.md` has the curves and the rule.
 
 <details>
 <summary>What else was tried, and did not help</summary>
@@ -1010,9 +985,6 @@ python reproduce.py --pickles <dir> --split holdoutprot --verify-digest
 python compare.py   --pickles <dir> --split holdoutprot
 ```
 
-Confirmed on 2026-11-19: a fresh run reproduced the committed curve to within 3e-12 at all
-13 penalties, and the 128-feature path to within 2.7e-13 at all 37.
-
 To score any other predictor against mmCSM-PPI on these same rows, no features needed —
 hand the harness a CSV of `pdb, mutations, prediction`:
 
@@ -1025,7 +997,7 @@ python compare.py --release data/release --predictions mine.csv --name "my model
 
 | | |
 |---|---|
-| `README.md` | the five findings, in brief |
+| `README.md` | the finding, in brief |
 | `RESULTS.md` | every experiment in the order it was run, including the ones withdrawn |
 | `docs/FAMILY_SPLIT.md` | the similarity-controlled comparison in full |
 | `docs/PAIR_BLOCK.md` | inside the 128 features: four directions are enough |
