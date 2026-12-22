@@ -1,0 +1,398 @@
+%% Skeleton manuscript for Bioinformatics Advances (OUP).
+%% Built with the official oup-authoring-template bundle (CTAN, 2026).
+%%
+%% WHAT IS HERE AND WHAT IS NOT
+%%   - Methods, Results, tables, figures and captions are written.
+%%   - Introduction and Discussion are left as marked placeholders: those are
+%%     yours to write. Nothing in this file argues for a position; the Results
+%%     report what was measured.
+%%   - Every number in the text and tables is produced by the scripts in this
+%%     directory from the repository's committed artefacts. See NOTES.md for
+%%     the two numbers that are quoted from the record instead.
+%%
+%% Build:  tectonic main.tex     (or: pdflatex, bibtex, pdflatex, pdflatex)
+
+\documentclass[unnumsec,webpdf,contemporary,large]{oup-authoring-template}
+
+\usepackage{booktabs}
+\usepackage{amsmath}
+\graphicspath{{figures/}}
+\newcommand{\societylogo}{}
+
+\begin{document}
+
+\journaltitle{Bioinformatics Advances}
+\DOI{DOI added during production}
+\copyrightyear{2026}
+\pubyear{2026}
+\vol{00}
+\issue{0}
+\access{Advance Access Publication Date: Day Month Year}
+\appnotes{Original Paper}
+
+\firstpage{1}
+
+\subtitle{Structural Bioinformatics}
+
+\title[A closed-form baseline for protein--protein $\Delta\Delta G$]{%
+What a trained network reads from co-folding representations:
+a closed-form baseline for protein--protein $\Delta\Delta G$}
+
+\author[1,$\ast$]{Author One}
+\author[1]{Author Two}
+
+\address[1]{\orgdiv{Department}, \orgname{Institution},
+            \orgaddress{\street{Street}, \postcode{Postcode}, \country{Country}}}
+
+\corresp[$\ast$]{Corresponding author. \href{mailto:name@example.org}{name@example.org}}
+
+\received{Date}{0}{Year}
+\revised{Date}{0}{Year}
+\accepted{Date}{0}{Year}
+
+%% ---------------------------------------------------------------------------
+%% ABSTRACT -- draft. Rewrite the Motivation sentence to match your Introduction.
+%% ---------------------------------------------------------------------------
+\abstract{
+\textbf{Motivation:} Predictors of the change in protein--protein binding free energy
+upon mutation ($\Delta\Delta G$) increasingly read the internal representations of a
+co-folding model through a trained neural head. How much of the resulting accuracy is
+contributed by the head, rather than by the representation it reads, has not been
+measured, and the splits these methods are scored on are known to contain redundancy
+between their training and test halves.\\
+\textbf{Results:} We replace the $58.4$M-parameter head of a published
+co-folding-representation predictor with a closed-form kernel ridge regression on the
+same frozen features, refitted from scratch under each split. On the split this task is
+usually scored under, the two are level (per-structure PCC $+0.014$, 95\% CI $[-0.024, +0.054]$); under
+two independently constructed similarity-controlled splits the ridge is ahead by
+$+0.068$ $[+0.029,+0.109]$ and $+0.055$ $[+0.021,+0.088]$. Of the $295{,}040$ input
+features, the $128$ that form the pair representation carry the signal: dropping the
+remaining $294{,}912$ costs $0.038$ $[0.004,0.073]$ on the leaked split and nothing
+distinguishable from zero on either controlled split. On an external $586$-mutation
+blind set the same ridge reaches Pearson $0.865$ against $0.702$ for the established
+tool, a paired difference of $+0.163$ $[+0.061,+0.348]$ over $66$ complexes; refitted
+leave-one-family-out it reaches $0.555$, with the comparison undetermined.\\
+\textbf{Availability and implementation:} Code, fitted predictions and an executable
+notebook reproducing every figure are at
+\href{https://github.com/jaeohshin/ppi-ddg-boltz2}{github.com/jaeohshin/ppi-ddg-boltz2}.\\
+\textbf{Supplementary information:} Supplementary data are available at
+\textit{Bioinformatics Advances} online.}
+
+\keywords{protein--protein interaction, binding affinity, $\Delta\Delta G$,
+co-folding models, data leakage, kernel ridge regression}
+
+\maketitle
+
+%% ===========================================================================
+\section{Introduction}
+%% ---------------------------------------------------------------------------
+%% PLACEHOLDER -- to be written by the author.
+%%
+%% The Results below assume the Introduction has established, at minimum:
+%%   (i)  what DDG is and why it is measured;
+%%   (ii) that co-folding models such as Boltz-2 \citep{passaro2025boltz2} are now
+%%        being read for affinity, PreFold-dG \citep{park2026prefolddg} being the
+%%        instance this paper re-examines;
+%%   (iii) that SKEMPI 2.0 \citep{jankauskaite2019skempi} is the labelled source and
+%%        that redundancy between its splits' halves has been measured
+%%        \citep{bushuiev2024leakage}.
+%% The final paragraph should state the contribution; the three findings are
+%% listed at the head of Section~\ref{sec:results} and can be mirrored there.
+%% ---------------------------------------------------------------------------
+
+[Introduction to be written.]
+
+%% ===========================================================================
+\section{Materials and methods}\label{sec:methods}
+
+\subsection{Data}
+The labelled cohort is the SKEMPI 2.0 set \citep{jankauskaite2019skempi} as released by
+\citet{park2026prefolddg}: $5{,}731$ variants over $333$ complexes, with the label
+$y=\log_{10}(K_{d}^{\mathrm{mut}}/K_{d}^{\mathrm{wt}})$. Multiplying by $1.364$ converts
+to kcal\,mol$^{-1}$; correlations are unaffected and are reported on the native label.
+
+The external benchmark is the blind set of mmCSM-PPI \citep{rodrigues2021mmcsmppi},
+taken from that method's own released files so that no baseline has to be
+reimplemented. It holds $595$ mutations over $68$ complexes; features were available
+for $586$ of them over $66$ complexes, and every number we report on this set, for all
+methods, is computed on those $586$ rows.
+
+\subsection{Representations}
+For each complex, wild type and mutant alike, Boltz-2 \citep{passaro2025boltz2} is run
+once and three interface-pooled representation blocks are retained: the input single
+representation $w_{si}$ ($147{,}456$ dimensions), the trunk single representation $w_{s}$
+($147{,}456$) and the pair representation $w_{z}$ ($128$), for $295{,}040$ in total. The
+feature vector of a variant is the mutant-minus-wild-type difference within each block.
+No parameter of the folding model is updated at any point (Fig.~\ref{fig:method}).
+
+\subsection{Width-normalised block kernel ridge}
+Let $Z_{b}$ be block $b$ standardised on the training rows and $p_{b}$ its width. The
+kernel is the width-normalised sum of the blocks' Gram matrices,
+\begin{equation}
+K \;=\; \sum_{b \in \{w_{si},\,w_{s},\,w_{z}\}} \frac{Z_{b}Z_{b}^{\!\top}}{p_{b}},
+\label{eq:kernel}
+\end{equation}
+and predictions follow from kernel ridge regression \citep{hoerl1970ridge},
+$\hat{y} = K_{\ast}(K + \alpha I)^{-1} y$. One eigendecomposition of $K$ serves the whole
+penalty grid, so the $13$ penalties $\alpha \in \{10^{-3},\dots,10^{3}\}$ cost one solve.
+There is no gradient descent, no random seed and no GPU.
+
+Fitting the same concatenation under a single shared penalty instead scores about $0.53$
+per-structure PCC; the width normalisation of Eq.~\ref{eq:kernel} recovers $0.59$--$0.62$
+(Supplementary Section~S2).
+
+\subsection{Splits}
+Four partitions of the cohort are used, differing only in what is held together.
+\textit{rdenet} groups variants by PDB entry, the protocol of \citet{luo2023rde} and the
+one under which \citet{park2026prefolddg} report. \textit{hom99} groups by single-linkage
+clusters at $99\%$ chain sequence identity ($127$ groups). \textit{holdoutprot} uses the
+SKEMPI curators' own \texttt{Hold\_out\_proteins} assignment ($159$ groups).
+\textit{ppiformer} is the similarity-aware split of \citet{bushuiev2024ppiformer}. The
+external leakage percentages quoted in Table~\ref{tab:splits} are the iAlign
+measurements of these splits reported by \citet{bushuiev2024leakage}, not ours.
+
+\subsection{Evaluation}
+The reported metric is per-structure PCC: a Pearson correlation computed inside each
+complex and averaged over the complexes carrying at least ten variants, which is $116$ of
+the $333$. This follows the convention of the method under comparison. Intervals are
+paired bootstraps that resample whole complexes, $10{,}000$ draws, seed $0$; an interval
+is called clear of zero when it excludes it.
+
+\subsection{Baselines}
+The trained head is the published $58.4$M-parameter network \citep{park2026prefolddg},
+refitted from scratch under each split from three seeds ($42$, $1337$, $2024$); the
+quoted score is of the three-seed ensemble prediction. On the external set the baselines
+are mmCSM-PPI \citep{rodrigues2021mmcsmppi} and FoldX \citep{schymkowitz2005foldx}, in
+both cases the predictions shipped in the mmCSM-PPI release.
+
+%% ===========================================================================
+\section{Results}\label{sec:results}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_method.pdf}
+\caption{The model. Both members of each pair are folded once by a frozen Boltz-2; the
+three interface-pooled representation blocks are differenced, each is standardised and
+its Gram matrix divided by the block's width, and the sum is solved in closed form. The
+block widths are the only quantities shown; nothing in this diagram is a measurement.}
+\label{fig:method}
+\end{figure*}
+
+\subsection{A closed-form ridge matches the trained head, and the margin appears once
+            redundancy is controlled}
+
+Table~\ref{tab:splits} and Fig.~\ref{fig:head} report the two models on identical rows
+and folds. On \textit{rdenet} the difference is $+0.014$ with a $95\%$ interval of
+$[-0.024,+0.054]$; across the whole penalty grid no penalty yields an interval that
+excludes zero ($0$ of $13$). On \textit{hom99} the difference is $+0.068$
+$[+0.029,+0.109]$ and on \textit{holdoutprot} $+0.055$ $[+0.021,+0.088]$, with $7$ of $13$
+penalties clearing zero on each. Both models score lower under the controlled splits than
+under \textit{rdenet}; the head falls further, by $0.086$ against the ridge's $0.053$ on
+\textit{hom99}.
+
+The \textit{rdenet} ridge entry is given as a range. Two runs of the same selection
+procedure on the same inputs returned different penalties, placing the score between
+$0.603$ and $0.626$; the difference against the head stays inside $[+0.001,+0.037]$ over
+that interval (Supplementary Section~S3).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_reader_vs_head.pdf}
+\caption{The ridge against the trained head under three splits.
+(\textbf{a}) Per-structure PCC at the penalty each split's rule returned; the external
+leakage of each split, measured by \citet{bushuiev2024leakage}, is given at the right.
+(\textbf{b}) The paired difference over the whole penalty grid. Thick segments mark the
+penalties whose $95\%$ interval excludes zero: none on \textit{rdenet}, seven of thirteen
+on each controlled split.}
+\label{fig:head}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Per-structure PCC under each split, with the paired difference. Intervals
+resample whole complexes ($10{,}000$ draws). ``Clear'' counts the penalties of the
+$13$-point grid whose interval excludes zero. Leakage is the external measurement of
+\citet{bushuiev2024leakage}.}
+\label{tab:splits}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+Split & Leakage & Ridge & Head & Difference [95\% CI] & Clear \\
+\midrule
+\textit{rdenet}      & $56\%$ & $0.603$--$0.626$ & $0.589$ & $+0.014\;[-0.024,+0.054]$ & $0/13$ \\
+\textit{hom99}       & n.m.   & $0.573$ & $0.505$ & $+0.068\;[+0.029,+0.109]$ & $7/13$ \\
+\textit{holdoutprot} & $0\%$  & $0.579$ & $0.524$ & $+0.055\;[+0.021,+0.088]$ & $7/13$ \\
+\bottomrule
+\end{tabular*}
+\begin{tablenotes}
+\item n.m., not measured by \citet{bushuiev2024leakage}; \textit{hom99} excludes
+near-identical chains by construction. The ridge entry for \textit{rdenet} is a range;
+see Section~\ref{sec:results} and Supplementary Section~S3.
+\end{tablenotes}
+\end{table}
+
+\subsection{The signal is in $128$ of the $295{,}040$ features}
+
+Each block subset was refitted from scratch with its own penalty curve
+(Fig.~\ref{fig:blocks}, Table~\ref{tab:blocks}). The $128$-dimensional pair block alone
+reaches $0.588$, $0.578$ and $0.575$ on the three splits, against $0.626$, $0.573$ and
+$0.579$ for the full feature set. Paired on identical rows and folds, dropping the
+$294{,}912$ sequence dimensions costs $-0.038$ $[-0.073,-0.004]$ on \textit{rdenet},
+$+0.005$ $[-0.011,+0.023]$ on \textit{hom99} and $-0.004$ $[-0.040,+0.037]$ on
+\textit{holdoutprot}.
+
+The two sequence blocks are not equivalent to one another. $w_{si}$ alone reaches
+$0.30$--$0.33$ against $0.45$--$0.56$ for $w_{s}$ at identical width, and adding $w_{si}$
+to $w_{s}$ changes the score by at most $0.002$ on the controlled splits.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig3_blocks.pdf}
+\caption{Which features carry the signal. (\textbf{a}) Each block subset refitted from
+scratch under each split, scored at the best penalty on its own curve. (\textbf{b}) The
+paired difference between the $128$-wide pair block alone and the full $295{,}040$
+features, on identical rows and folds.}
+\label{fig:blocks}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Best per-structure PCC of each block subset on its own penalty curve.}
+\label{tab:blocks}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llccc@{}}
+\toprule
+Blocks & Width & \textit{rdenet} & \textit{hom99} & \textit{holdoutprot} \\
+\midrule
+all three            & $295{,}040$ & $0.626$ & $0.573$ & $0.579$ \\
+$w_{z}$              & $128$       & $0.588$ & $0.578$ & $0.575$ \\
+$w_{si}\!+\!w_{s}$   & $294{,}912$ & $0.560$ & $0.452$ & $0.492$ \\
+$w_{s}$              & $147{,}456$ & $0.558$ & $0.450$ & $0.488$ \\
+$w_{si}$             & $147{,}456$ & $0.326$ & $0.299$ & $0.306$ \\
+\bottomrule
+\end{tabular*}
+\begin{tablenotes}
+\item On the fourth split, \textit{ppiformer} \citep{bushuiev2024ppiformer}, the
+$128$-wide arm scores $0.573$. A grid extended beyond the $13$ points used here moves the
+$w_{z}$ entries by at most $0.001$ (Supplementary Section~S4).
+\end{tablenotes}
+\end{table}
+
+\subsection{External benchmark, and a family-disjoint refit}
+
+On the $586$ scorable rows of the mmCSM-PPI blind set the ridge reaches Pearson $0.865$
+against $0.702$ for mmCSM-PPI and $0.402$ for FoldX (Table~\ref{tab:blind},
+Fig.~\ref{fig:external}a). Paired over the $66$ complexes the difference against
+mmCSM-PPI is $+0.163$ $[+0.061,+0.348]$ in Pearson and $+0.163$ $[+0.053,+0.326]$ in
+Spearman; the root-mean-square error falls from $2.04$ to $1.44$ kcal\,mol$^{-1}$.
+
+That split separates training from test by mutation count rather than by complex:
+$516$ of the $586$ rows sit on a complex the training release contains. Graded by what
+the training set held, the difference is $+0.142$ $[+0.039,+0.351]$ on those $516$ rows,
+$+0.082$ $[-0.024,+0.332]$ on the $70$ rows whose PDB entry is new, and $-0.388$
+$[-1.481,-0.004]$ on the $19$ rows over $7$ complexes whose $99\%$-identity family is new
+(Fig.~\ref{fig:external}b).
+
+Refitting the comparison leave-one-family-out over the $34$ families the cohort covers,
+the ridge reaches Pearson $0.555$ and Spearman $0.620$ against mmCSM-PPI's $0.702$ and
+$0.650$ on the same rows. The paired differences are $-0.076$ $[-0.343,+0.370]$ in
+Pearson and $-0.010$ $[-0.193,+0.299]$ in Spearman. mmCSM-PPI's released predictions come
+from a model trained on the full training set, which contains the family being held out,
+while the ridge is denied it; the comparison is therefore asymmetric in the ridge's
+disfavour and both intervals span zero. Under this refit, dropping the two sequence
+blocks changes Pearson by $0.001$ (Supplementary Section~S5).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig4_external.pdf}
+\caption{The external benchmark. (\textbf{a}) Predicted against measured
+$\Delta\Delta G$ on the $586$ scorable rows of the mmCSM-PPI blind set; the dashed line
+is $y=x$. (\textbf{b}) The same comparison as the evaluation is tightened. The top four
+rows are subsets of one fit; the row below the rule is a separate leave-one-family-out
+refit, in which mmCSM-PPI saw every held-out family and the ridge did not.}
+\label{fig:external}
+\end{figure*}
+
+\begin{table}[t]
+\caption{The mmCSM-PPI blind set, $586$ mutations over $66$ complexes. Intervals
+resample whole complexes.}
+\label{tab:blind}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+Method & $r$ & 95\% CI & $\rho$ & RMSE & MAE \\
+\midrule
+Block ridge & $\mathbf{0.865}$ & $[0.771,0.907]$ & $\mathbf{0.813}$ & $\mathbf{1.436}$ & $1.119$ \\
+mmCSM-PPI   & $0.702$ & $[0.477,0.816]$ & $0.650$ & $2.035$ & $1.489$ \\
+FoldX       & $0.402$ & $[0.242,0.528]$ & $0.381$ & $5.285$ & $4.138$ \\
+\bottomrule
+\end{tabular*}
+\begin{tablenotes}
+\item RMSE and MAE in kcal\,mol$^{-1}$. A third baseline shipped in the same release is
+reported in Supplementary Section~S6, where the sign of its released predictions is
+discussed.
+\end{tablenotes}
+\end{table}
+
+\subsection{Reproduction}
+
+Run on the released features, the published pipeline gives per-structure PCC $0.622$
+against the $0.611$ in print, SRCC $0.597$ against $0.573$, overall PCC $0.744$ against
+$0.750$ and AUROC $0.798$ against $0.790$. On the external HER2 test it gives $0.546$
+$[0.483,0.606]$ against the printed $0.524$. The published values lie inside our
+intervals. Supplementary Section~S1 records the reproduction in full, including a
+$0.12$ gap traced to the use of the deposited structure as a folding template, and
+Supplementary Section~S8 records what the HER2 label is and the two asymmetries of
+that test. Approaches measured against a paired interval and not retained, among them
+head capacity from $0.1$M to $58.4$M parameters and ESM-2 as a fourth block, are listed
+in Supplementary Section~S7.
+
+%% ===========================================================================
+\section{Discussion}
+%% ---------------------------------------------------------------------------
+%% PLACEHOLDER -- to be written by the author.
+%%
+%% Material available in the repository, should you want it here:
+%%   - alternatives measured against a paired interval and not retained: head
+%%     capacity from 0.1M to 58.4M parameters, a nonlinear head, ESM-2 as a
+%%     fourth block, richer inputs from the saved traces (RESULTS.md S5);
+%%   - the selection study: an inner split matched to the deployment condition
+%%     pins the penalty in 34 of 34 outer folds (docs/SELECTION.md);
+%%   - the 128 dimensions are small enough to be examined directly.
+%% ---------------------------------------------------------------------------
+
+[Discussion to be written.]
+
+%% ===========================================================================
+\section{Conclusion}
+
+On the split this task is usually scored under, a closed-form ridge on frozen co-folding
+representations is level with a $58.4$M-parameter trained head reading the same features;
+under two independently constructed similarity-controlled splits it is ahead. Of the
+$295{,}040$ features, the $128$ of the pair representation account for the signal, and
+removing the rest is free once near-duplicate complexes are kept out of the training
+half. Where the test family is new to both methods, neither the ridge nor the established
+external baseline has been shown to transfer.
+
+%% ===========================================================================
+\section*{Author contributions}
+[To be completed.]
+
+\section*{Acknowledgments}
+[To be completed.]
+
+\section*{Conflict of interest}
+None declared.
+
+\section*{Funding}
+[To be completed.]
+
+\section*{Data availability}
+All data underlying this article are available in the repository
+\href{https://github.com/jaeohshin/ppi-ddg-boltz2}{github.com/jaeohshin/ppi-ddg-boltz2},
+which holds the fitted per-variant predictions with their checksums, the $128$-dimensional
+pair-block features, the fold assignments of all four splits, the scoring harness for the
+external benchmark, and a notebook that recomputes every figure in this article. The
+labelled measurements are from SKEMPI 2.0 \citep{jankauskaite2019skempi}; the released
+features and the published model are those of \citet{park2026prefolddg}; the external
+blind set and its baseline predictions are those of \citet{rodrigues2021mmcsmppi}.
+
+\bibliographystyle{oup-abbrvnat}
+\bibliography{refs}
+
+\end{document}

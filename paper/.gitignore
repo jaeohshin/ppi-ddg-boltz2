@@ -1,0 +1,8 @@
+# the tectonic binary is fetched, not tracked
+tectonic
+wordcount.txt
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
