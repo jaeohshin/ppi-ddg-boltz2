@@ -23,6 +23,7 @@ written (see head_predictions/README.md); nothing here needs SKEMPI.
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import gzip
 import sys
@@ -38,6 +39,14 @@ from prefold_probe.evaluate import (  # noqa: E402
 HEAD = ROOT / "head_predictions"
 SEEDS = (42, 1337, 2024)
 N_BOOT, BOOT_SEED = 10_000, 0
+SPLITS = ("rdenet", "hom99", "holdoutprot")
+
+# The same swap under our own reader, on the 128-wide pair block, from
+# docs/LOCAL_FEATURES.md. Those fits join 5,326 rows over 110 complexes, so they
+# are a second measurement of one effect and not a paired comparison with these.
+RIDGE = {"rdenet":      (0.5900, 0.5500, -0.0400, (-0.0768, -0.0058)),
+         "hom99":       (0.5783, 0.5508, -0.0275, (-0.0679, +0.0125)),
+         "holdoutprot": (0.5748, 0.5345, -0.0403, (-0.0811, -0.0000))}
 
 
 def read(stem: str) -> dict[str, tuple[str, float, float]]:
@@ -46,9 +55,14 @@ def read(stem: str) -> dict[str, tuple[str, float, float]]:
                 for r in csv.DictReader(fh)}
 
 
-def main() -> int:
-    authors = {s: read(f"head_rdenet_seed{s}") for s in SEEDS}
-    ours = {s: read(f"head_rdenet_tplfull_seed{s}") for s in SEEDS}
+def run(split: str) -> int:
+    print(f"\n{'=' * 72}\n{split}\n{'=' * 72}")
+    try:
+        authors = {s: read(f"head_{split}_seed{s}") for s in SEEDS}
+        ours = {s: read(f"head_{split}_tplfull_seed{s}") for s in SEEDS}
+    except FileNotFoundError as e:
+        print(f"  no local-feature head for this split yet ({Path(e.filename).name})")
+        return 0
     print(f"authors' features : {len(authors[42]):,} rows")
     print(f"our features      : {len(ours[42]):,} rows")
 
@@ -94,12 +108,23 @@ def main() -> int:
     print(f"\n  ours - authors : {b['delta']:+.4f}  [{b['lo']:+.4f}, {b['hi']:+.4f}]"
           f"   over {b['n_groups']} complexes, {N_BOOT:,} draws, seed {BOOT_SEED}")
     print(f"  the interval {'excludes' if clear else 'spans'} zero")
-    print("\nFor the same swap under our own reader, on the 128-wide pair block,"
-          "\nsee docs/LOCAL_FEATURES.md: rdenet 0.5900 -> 0.5500,"
-          "\n-0.0400 [-0.0768, -0.0058]. Both readers lose; the cohorts differ"
-          "\nslightly (that table joins 5,326 rows over 110 complexes), so the two"
-          "\nfigures are not a paired comparison with each other.")
+    ra, rl, rd, (rlo, rhi) = RIDGE[split]
+    print(f"\n  the same swap under our 128-wide pair block (docs/LOCAL_FEATURES.md):"
+          f"\n    {ra:.4f} -> {rl:.4f},  {rd:+.4f} [{rlo:+.4f}, {rhi:+.4f}]"
+          f"\n  Both readers lose. Those fits join 5,326 rows over 110 complexes"
+          f"\n  against these {len(keys):,} over {b['n_groups']}, so the two figures are"
+          f"\n  two measurements of one effect, not a paired difference.")
     return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--split", default="all", choices=("all",) + SPLITS)
+    a = ap.parse_args()
+    bad = 0
+    for s in (SPLITS if a.split == "all" else [a.split]):
+        bad |= run(s)
+    return bad
 
 
 if __name__ == "__main__":
