@@ -49,6 +49,53 @@ Only the five columns above were carried over; the runs also recorded the separa
 mutant and wild-type predictions, the checkpoint tag and the pair index, none of which
 the comparison needs.
 
+## The second arm: the same head on our own features
+
+`head_rdenet_tplfull_seed{42,1337,2024}.csv.gz` are the same head trained on
+features we extracted ourselves, rather than on the authors' released pickles.
+Everything else is held fixed -- the `rdenet` split, the `subtract` prediction
+mode, `group_min_size` 10, the three seeds, and the 58,407,245-parameter
+architecture. Only `train_data` differs.
+
+The extraction is `scaled_v1_r10_tplfull`: recycling 10 with every wild-type
+complex's deposited structure supplied as a template, the variant `reproduction/`
+identifies as matched to the authors' settings. Provenance outside this
+repository is `prefold-dg-mechanism/results/scaled_v1_r10_tplfull_ablation/subtract/`.
+
+Two bookkeeping notes, because this arm is keyed differently at source:
+
+* The local runs key rows by SKEMPI `Mutation(s)_PDB` in SKEMPI's own token
+  order, where the authors' cohort uses `Mutation(s)_cleaned` sorted. The keys
+  here were translated into the authors' convention when these files were
+  written, using the position dictionary of `reproduction/build_join.py`
+  (4,008 entries, 0 conflicts), so no SKEMPI file is needed to read them.
+* Six keys took two local rows each -- SKEMPI duplicate affinity entries that
+  the authors' cohort aggregates and the local run does not. Those 6 keys
+  (12 rows per seed) are dropped, leaving 5,723 of 5,735.
+
+`reproduction/head_arm.py` scores both arms on the 5,081 rows they share, over
+the 107 complexes carrying at least ten variants:
+
+| features the head was trained on | per-structure PCC | SRCC |
+|---|---|---|
+| the authors' released pickles | 0.5811 | 0.5452 |
+| our matched extraction | 0.5252 | 0.4875 |
+
+**ours - authors: -0.0558 [-0.0863, -0.0279]**, paired over complexes, 10,000
+draws, seed 0; the interval excludes zero. Per seed the difference is -0.066,
+-0.053 and -0.049.
+
+What it is for: our features cost the authors' own architecture about as much as
+they cost our ridge, which loses -0.0400 [-0.0768, -0.0058] on the 128-wide pair
+block under the same split (`docs/LOCAL_FEATURES.md`). The loss is a property of
+the features, not of the reader that eats them. The two figures are not a paired
+comparison with one another -- that table joins 5,326 rows over 110 complexes,
+these 5,081 over 107 -- so they are read as two measurements of one effect, not
+as a difference.
+
+This arm exists only for `rdenet`. `hom99` and `holdoutprot`, the two controlled
+splits where the reader-head gap clears zero, have no local-feature head yet.
+
 ## Checking them
 
 `SHA256SUMS` holds a digest of each **decompressed** file, and `compare.py` verifies the
