@@ -51,16 +51,20 @@ the comparison needs.
 
 ## The second arm: the same head on our own features
 
-`head_rdenet_tplfull_seed{42,1337,2024}.csv.gz` are the same head trained on
-features we extracted ourselves, rather than on the authors' released pickles.
-Everything else is held fixed -- the `rdenet` split, the `subtract` prediction
-mode, `group_min_size` 10, the three seeds, and the 58,407,245-parameter
-architecture. Only `train_data` differs.
+`head_{rdenet,hom99,holdoutprot}_tplfull_seed{42,1337,2024}.csv.gz` are the same
+head trained on features we extracted ourselves, rather than on the authors'
+released pickles. Everything else is held fixed against the arm above it -- the
+split, the `subtract` prediction mode, `group_min_size` 10, the three seeds, and
+the 58,407,245-parameter architecture. Only `train_data` differs, and the runs
+were given `config/skempi.yaml` unaltered otherwise.
 
 The extraction is `scaled_v1_r10_tplfull`: recycling 10 with every wild-type
 complex's deposited structure supplied as a template, the variant `reproduction/`
 identifies as matched to the authors' settings. Provenance outside this
-repository is `prefold-dg-mechanism/results/scaled_v1_r10_tplfull_ablation/subtract/`.
+repository, all at `prefold-dg-mechanism` commit `23fb061`: `rdenet` from
+`results/scaled_v1_r10_tplfull_ablation/subtract/` on the cluster, `hom99` and
+`holdoutprot` from `results/head_{hom99,holdoutprot}_tplfull/subtract/` on the
+workstation, five minutes a seed on one RTX 4090.
 
 Two bookkeeping notes, because this arm is keyed differently at source:
 
@@ -73,28 +77,43 @@ Two bookkeeping notes, because this arm is keyed differently at source:
   the authors' cohort aggregates and the local run does not. Those 6 keys
   (12 rows per seed) are dropped, leaving 5,723 of 5,735.
 
-`reproduction/head_arm.py` scores both arms on the 5,081 rows they share, over
-the 107 complexes carrying at least ten variants:
+`reproduction/head_arm.py --split all` scores both arms on the 5,081 rows they
+share, over the 107 complexes carrying at least ten variants. Three-seed
+ensembles, the convention the published table uses:
 
-| features the head was trained on | per-structure PCC | SRCC |
+| split | authors' features | our features | ours - authors |
+|---|---|---|---|
+| `rdenet` | 0.5811 | 0.5252 | **-0.0558** [-0.0863, -0.0279] |
+| `hom99` | 0.5060 | 0.4566 | **-0.0494** [-0.0793, -0.0202] |
+| `holdoutprot` | 0.5172 | 0.4799 | **-0.0372** [-0.0721, -0.0036] |
+
+Paired over complexes, 10,000 draws, seed 0. All three intervals exclude zero.
+
+What it is for: our features cost the authors' own architecture about what they
+cost our ridge, which loses this much on the 128-wide pair block under the same
+splits (`docs/LOCAL_FEATURES.md`):
+
+| split | head | pair-block ridge |
 |---|---|---|
-| the authors' released pickles | 0.5811 | 0.5452 |
-| our matched extraction | 0.5252 | 0.4875 |
+| `rdenet` | -0.0558 | -0.0400 |
+| `hom99` | -0.0494 | -0.0275 |
+| `holdoutprot` | -0.0372 | -0.0403 |
 
-**ours - authors: -0.0558 [-0.0863, -0.0279]**, paired over complexes, 10,000
-draws, seed 0; the interval excludes zero. Per seed the difference is -0.066,
--0.053 and -0.049.
+The head loses more on two splits and the same on the third, and on no split
+does the ridge lose clearly more. The deficit is a property of the features
+rather than of the reader that eats them, which is what the "your extraction is
+simply wrong" reading of these numbers would not predict.
 
-What it is for: our features cost the authors' own architecture about as much as
-they cost our ridge, which loses -0.0400 [-0.0768, -0.0058] on the 128-wide pair
-block under the same split (`docs/LOCAL_FEATURES.md`). The loss is a property of
-the features, not of the reader that eats them. The two figures are not a paired
-comparison with one another -- that table joins 5,326 rows over 110 complexes,
-these 5,081 over 107 -- so they are read as two measurements of one effect, not
-as a difference.
+The two columns are not a paired comparison with one another: those fits join
+5,326 rows over 110 complexes against these 5,081 over 107, and the ridge column
+is 128 features against the head's 295,040. They are two measurements of one
+effect.
 
-This arm exists only for `rdenet`. `hom99` and `holdoutprot`, the two controlled
-splits where the reader-head gap clears zero, have no local-feature head yet.
+What is still missing is the reader against the head *on our features*, paired on
+identical rows. Subtracting the columns above suggests the published gap
+survives -- on `holdoutprot`, 0.5345 for the ridge against 0.4799 for the head --
+but those two numbers come from different cohorts and the subtraction carries no
+interval. `pair_block_local.npz` holds the features that test it.
 
 ## Checking them
 
