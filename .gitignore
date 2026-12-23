@@ -21,3 +21,8 @@ join_map_*.json
 # download and the .pse is a 0.5 MB binary; the script remakes both.
 figures/_pdb/
 figures/*.pse
+
+# The manuscript is kept out of the repository for now. The files stay on disk;
+# this only stops them being tracked. Note that it does NOT remove them from the
+# history already pushed -- see paper/NOTES.md.
+paper/
